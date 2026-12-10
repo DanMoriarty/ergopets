@@ -333,9 +333,17 @@ CAST5 = {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "biscuit": BISCUIT_SIDE5, "
 # Idle animation rigs, in authored (unshifted) coordinates:
 # head = (x0, y0, x1, y1) box that dips 1px; eyes = pixels that close on blink.
 RIGS = {
-    "swifty": {"head": (17, 0, 27, 6), "eyes": [(20, 4), (20, 5), (21, 4), (21, 5)]},
-    "miso": {"head": (16, 0, 30, 9), "eyes": [(22, 6), (22, 7), (27, 6), (27, 7)]},
-    "biscuit": {"head": (15, 0, 29, 8), "eyes": [(22, 3), (22, 4)]},
-    "capy": {"head": (17, 0, 30, 9), "eyes": [(23, 3), (23, 4)]},
-    "frog": {"head": (17, 0, 25, 2), "eyes": [(20, 1), (21, 1), (19, 2), (20, 2)]},
+    # head/tail = (x0, y0, x1, y1) boxes; legs = (y0, y1, near_cols, far_cols); None = hops
+    "swifty": {"head": (17, 0, 27, 6), "eyes": [(20, 4), (20, 5)], "tail": (0, 10, 8, 14),
+               "legs": None, "legrows": (15, 17)},
+    "miso": {"head": (16, 0, 30, 9), "eyes": [(22, 6), (22, 7), (27, 6), (27, 7)], "tail": (1, 0, 4, 9),
+             "legs": (16, 19, [6, 7, 18, 19], [9, 10, 21, 22])},
+    "biscuit": {"head": (15, 0, 29, 8), "eyes": [(22, 3), (22, 4)], "tail": (2, 6, 4, 9),
+                "legs": (15, 18, [6, 7, 18, 19], [9, 10, 21, 22])},
+    "capy": {"head": (17, 0, 30, 9), "eyes": [(23, 3), (23, 4)], "tail": None,
+             "legs": (14, 18, [5, 6, 7, 16, 17, 18], [9, 10, 11, 20, 21, 22])},
+    "frog": {"head": (17, 0, 25, 2), "eyes": [(20, 1), (20, 2)], "tail": None, "legs": None, "legrows": (11, 12)},
 }
+
+# Swifty Rick's raised wing for the fly cycle (pixels above the back, y may be negative)
+SWIFTY_WING_UP = [(7, -5, 'D'), (8, -5, 'D'), (7, -4, 'D'), (8, -4, 'D'), (9, -4, 'D'), (10, -4, 'D'), (8, -3, 'D'), (9, -3, 'D'), (10, -3, 'D'), (11, -3, 'D'), (12, -3, 'D'), (9, -2, 'D'), (10, -2, 'D'), (11, -2, 'D'), (12, -2, 'D'), (13, -2, 'D'), (14, -2, 'D'), (10, -1, 'D'), (11, -1, 'D'), (12, -1, 'D'), (13, -1, 'D'), (14, -1, 'D'), (15, -1, 'D'), (11, 0, 'D'), (12, 0, 'D'), (13, 0, 'D'), (14, 0, 'D'), (15, 0, 'D'), (12, 1, 'D'), (13, 1, 'D'), (14, 1, 'D')]

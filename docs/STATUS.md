@@ -2,6 +2,12 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 9 · 11 Dec 2026
+- Daniel approved Biscuit and the idle base ("all good, continue").
+- All side-view states built from the hand art with rig ops (`tools/states.py`; rigs in `sprites/concepts/styles.py`): idle (dip, tail flick, blink); walk (alternating leg lift and bob; Swifty Rick and Pickle hop); happy (^^ eyes, jump); sleep (legs tucked, eyes shut, Zs); fly for Swifty Rick (wing flap).
+- Outputs: `docs/preview/states-demo.gif` and `docs/preview/states-sheet.png`.
+- **Next:** front and rear views (sit, look-at-you, walk-away with the kawaii rear), a ball for play, then move everything into the sprite pipeline and start the engine.
+
 ## Checkpoint 8 · 11 Dec 2026
 - **Approved by Daniel:** round-5 side views, cosy outline (see DECISIONS).
 - Biscuit drawn in the approved style.
