@@ -22,11 +22,11 @@ import states  # noqa: E402
 from styles import CAST5, INK  # noqa: E402
 
 INFO = {
-    "swifty": {"name": "Swifty Rick", "animal": "swift", "canFly": True, "speed": 26},
-    "miso": {"name": "Miso", "animal": "cat", "speed": 24},
-    "biscuit": {"name": "Biscuit", "animal": "dog", "speed": 26},
-    "capy": {"name": "Capy", "animal": "capybara", "speed": 14},
-    "frog": {"name": "Pickle", "animal": "frog", "speed": 16, "small": True},
+    "swifty": {"name": "Swifty Rick", "animal": "swift", "canFly": True, "speed": 26, "birthday": "2000-03-14"},
+    "miso": {"name": "Miso", "animal": "cat", "speed": 24, "birthday": "2000-04-22"},
+    "biscuit": {"name": "Biscuit", "animal": "dog", "speed": 26, "birthday": "2000-07-08"},
+    "capy": {"name": "Capy", "animal": "capybara", "speed": 14, "birthday": "2000-09-01"},
+    "frog": {"name": "Pickle", "animal": "frog", "speed": 16, "small": True, "birthday": "2000-06-12"},
 }
 # make-your-pet: which palette letters each colour slot drives (d = far legs, derived)
 RECOLOUR = {

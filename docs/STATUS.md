@@ -2,6 +2,12 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 12 · 11 Dec 2026 · first real-Excel run
+- Daniel ran `npm start` on his PC: the pane loads in Excel, but it showed "Couldn't connect to Excel events". Cause: the manifest asked for `ReadDocument`; Excel's JS API needs `ReadWriteDocument`. Fixed. The pane now also shows the error code if registration ever fails.
+- Party hat is birthday-only (see DECISIONS); the wardrobe pet picker now re-renders.
+- Tests: 21 + 16 pass.
+- **Daniel's feedback for the next build:** wants VS Code Pets-style pretty background art (that art has no licence, so we need an original scene); smaller pets roaming the bottom of the whole pane (no boxes on boxes); dark mode matching Office; a kawaii-but-elegant game-like UI ("Animal Crossing for Excel"). Concepts are being prepared for him to choose from.
+
 ## Checkpoint 11 · 11 Dec 2026 · local sideloading
 - Daniel asked for the same workflow as Magnetic Slicer: a project folder where `npm start` launches Excel with the add-in.
 - Added the standard Office tooling: `npm start` / `npm run start:web` / `npm stop` (office-addin-debugging), `npm run dev-server` (HTTPS on localhost:3000 with office-addin-dev-certs), committed `manifest.xml` for localhost (`npm run manifest` refreshes it; a test checks it's current).

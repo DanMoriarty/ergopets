@@ -11,6 +11,13 @@ const $ = (id) => document.getElementById(id);
 
 let data, bank, yard, state, scale = 2;
 const today = () => new Date();
+const isoToday = () => { const d = today(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const petCtx = (id) => ({ birthday: data.pets[id]?.birthday || state.birthdays?.[id] });
+/** Items the pet may wear today (seasonal and birthday items come and go). */
+const wearable = (id) => equippedIds(id).filter((a) => {
+  const acc = ACCESSORIES.find((x) => x.id === a);
+  return acc && isUnlocked(acc, state.stats, today(), petCtx(id));
+});
 
 // ------------------------------------------------------------------ pets
 function allPets() {
@@ -109,7 +116,7 @@ function drawPet(ctx, pet, anim, frame, x, dir) {
   const ox = Math.round(x) - 16;
   const oy = GROUND - 30;
   ctx.drawImage(canvas, ox, oy);
-  drawAccessories(ctx, equippedIds(pet.id), anchors, ox, oy, mirror, data.ink);
+  drawAccessories(ctx, wearable(pet.id), anchors, ox, oy, mirror, data.ink);
 }
 
 function render() {
@@ -158,11 +165,12 @@ function petPreview(canvas, pet, extraAcc) {
   ctx.clearRect(0, 0, 32, 32);
   const { canvas: f, anchors } = bank.frame(pet, 'idle', 0, false);
   ctx.drawImage(f, 0, 0);
-  drawAccessories(ctx, extraAcc ?? equippedIds(pet.id), anchors, 0, 0, false, data.ink);
+  drawAccessories(ctx, extraAcc ?? wearable(pet.id), anchors, 0, 0, false, data.ink);
 }
 
 // ------------------------------------------------------------------ tabs
 function setupTabs() {
+  $('wardrobe-pet').addEventListener('change', renderWardrobe);
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.tabs button').forEach((o) => o.setAttribute('aria-selected', String(o === b)));
     document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== `tab-${b.dataset.tab}`; });
@@ -278,6 +286,7 @@ function setupMaker() {
     const p = makerPet();
     const id = `c${Date.now().toString(36)}`;
     state.custom.push({ id, name: p.name, animal: p.animal, colours: { ...p.colours } });
+    state.birthdays[id] = isoToday();
     const inYard = state.yard.length < MAX_IN_YARD;
     if (inYard) state.yard.push(id);
     persist();
@@ -332,7 +341,7 @@ function renderWardrobe() {
   const eq = state.equipped[pet.id] || {};
   $('acc-list').replaceChildren(...ACCESSORIES.map((acc) => {
     const li = document.createElement('li');
-    const unlocked = isUnlocked(acc, state.stats, today());
+    const unlocked = isUnlocked(acc, state.stats, today(), petCtx(pet.id));
     li.dataset.acc = acc.id;
     li.setAttribute('role', 'checkbox');
     li.setAttribute('aria-checked', String(eq[acc.slot] === acc.id));
@@ -342,9 +351,9 @@ function renderWardrobe() {
     const name = document.createElement('div');
     name.textContent = unlocked ? acc.name : `🔒 ${acc.name}`;
     li.append(cv, name);
-    if (!unlocked) li.title = lockReason(acc, state.stats);
+    if (!unlocked) li.title = lockReason(acc, state.stats, petCtx(pet.id));
     li.addEventListener('click', () => {
-      if (!unlocked) { li.querySelector('div').textContent = lockReason(acc, state.stats); return; }
+      if (!unlocked) { li.querySelector('div').textContent = lockReason(acc, state.stats, petCtx(pet.id)); return; }
       const e = { ...(state.equipped[pet.id] || {}) };
       e[acc.slot] = e[acc.slot] === acc.id ? null : acc.id;
       state.equipped[pet.id] = e;
@@ -390,6 +399,7 @@ async function start() {
   bank = new SpriteBank(data);
   state = load();
   state.stats = recordVisit(state.stats, today());
+  state.birthdays ||= {}; // made-up pets: the day they were created
   persist();
 
   const bubbles = document.createElement('div');
@@ -408,14 +418,14 @@ async function start() {
   const conn = await connectExcel({
     onEdit: () => yard.onEdit(),
     onSelect: (address) => yard.onSelect(address),
-  }).catch(() => ({ mode: 'error' }));
+  }).catch((e) => ({ mode: 'error', detail: [e?.code, e?.message].filter(Boolean).join(': ') }));
   const notes = {
     browser: 'Demo mode: open ErgoPets inside Excel for naps, wake-ups and peeks.',
     'excel-no-events': 'This version of Excel can’t send ErgoPets edit and selection signals, so reactions are off.',
     error: 'Couldn’t connect to Excel events. Your pets still work; reactions are off.',
     excel: '',
   };
-  $('mode-note').textContent = notes[conn.mode] ?? '';
+  $('mode-note').textContent = (notes[conn.mode] ?? '') + (conn.detail ? ` (${conn.detail})` : '');
   window.__ergopets = { yard, get state() { return state; }, mode: conn.mode };
   document.body.dataset.ready = 'true';
 }

@@ -28,7 +28,8 @@
   <DefaultSettings>
     <SourceLocation DefaultValue="{{BASE}}/pane/taskpane.html"/>
   </DefaultSettings>
-  <Permissions>ReadDocument</Permissions>
+  <Permissions>ReadWriteDocument</Permissions>
+  <!-- Microsoft requires ReadWriteDocument for any Excel JavaScript API, including event listeners. ErgoPets never writes; tests/e2e proves it. -->
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Hosts>
       <Host xsi:type="Workbook">

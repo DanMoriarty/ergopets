@@ -182,7 +182,11 @@ test('visit streaks and unlocks', () => {
   assert.equal(s.bestStreak, 7);
   const byId = Object.fromEntries(ACCESSORIES.map((a) => [a.id, a]));
   const june = new Date(2026, 5, 1);
-  assert.ok(isUnlocked(byId['party-hat'], s, june));
+  assert.ok(!isUnlocked(byId['party-hat'], s, june, {}));
+  assert.ok(!isUnlocked(byId['party-hat'], s, june, { birthday: '2026-03-14' }));
+  assert.ok(isUnlocked(byId['party-hat'], s, new Date(2027, 2, 14), { birthday: '2026-03-14' }));
+  assert.ok(!isUnlocked(byId['party-hat'], s, new Date(2026, 2, 14), { birthday: '2026-03-14' }), 'not on the day the pet was made');
+  assert.ok(isUnlocked(byId.flower, s, june));
   assert.ok(isUnlocked(byId.shades, s, june));
   assert.ok(!isUnlocked(byId.scarf, { petCount: 99 }, june));
   assert.ok(isUnlocked(byId.scarf, { petCount: 100 }, june));

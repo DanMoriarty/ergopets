@@ -15,7 +15,7 @@ test('manifest URLs all resolve to built files', () => {
   const urls = [...xml.matchAll(/"(https:\/\/example\.test\/ergopets\/[^"]+)"/g)].map((m) => m[1]);
   assert.ok(urls.length >= 6);
   for (const u of urls) assert.ok(fs.existsSync(path.join(out, u.slice(base.length))), `missing ${u}`);
-  assert.match(xml, /<Permissions>ReadDocument<\/Permissions>/);
+  assert.match(xml, /<Permissions>ReadWriteDocument<\/Permissions>/); // required for Excel events
 });
 
 test('build refuses a non-HTTPS address', () => {

@@ -172,8 +172,8 @@ test('the yard holds at most 4 pets', async () => {
 test('Wardrobe: free items equip, earned items stay locked', async () => {
   const { page, ctx } = await open();
   await page.click('button[data-tab="wardrobe"]');
-  await page.click('#acc-list li[data-acc="party-hat"]');
-  assert.equal(await page.evaluate(() => window.__ergopets.state.equipped.swifty.head), 'party-hat');
+  await page.click('#acc-list li[data-acc="flower"]');
+  assert.equal(await page.evaluate(() => window.__ergopets.state.equipped.swifty.head), 'flower');
   assert.equal(await page.getAttribute('#acc-list li[data-acc="shades"]', 'aria-disabled'), 'true');
   await page.click('#acc-list li[data-acc="shades"]', { force: true });
   assert.match(await page.textContent('#acc-list li[data-acc="shades"] div'), /7 days in a row/);
@@ -183,12 +183,21 @@ test('Wardrobe: free items equip, earned items stay locked', async () => {
 });
 
 test('unlocked earned items can be worn; hats show in the yard', async () => {
-  const storage = { stats: { petCount: 150, bestStreak: 9, streak: 9, lastVisit: null },
+  const storage = { stats: { petCount: 150, bestStreak: 9, streak: 9, lastVisit: null }, 
     equipped: { miso: { head: 'party-hat', neck: 'scarf' }, capy: { eyes: 'shades', neck: 'bow-tie' }, swifty: { head: 'flower' } } };
   const { page, ctx, errors } = await open({ storage });
   await page.click('button[data-tab="wardrobe"]');
   assert.equal(await page.getAttribute('#acc-list li[data-acc="shades"]', 'aria-disabled'), 'false');
   assert.equal(await page.getAttribute('#acc-list li[data-acc="scarf"]', 'aria-disabled'), 'false');
+  const today = `2020-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
+  await page.evaluate((d) => { window.__ergopets.state.birthdays.cmade = d; }, today);
+  await page.evaluate(() => { window.__ergopets.state.custom.push({ id: 'cmade', name: 'Mochi', animal: 'cat', colours: { coat: '#FFFFFF', ears: '#F48FA0', chest: '#FFFFFF' } }); });
+  await page.click('button[data-tab="pets"]');
+  await page.click('button[data-tab="wardrobe"]');
+  await page.selectOption('#wardrobe-pet', 'cmade');
+  assert.equal(await page.getAttribute('#acc-list li[data-acc="party-hat"]', 'aria-disabled'), 'false', 'party hat on Mochi’s birthday');
+  await page.selectOption('#wardrobe-pet', 'capy');
+  assert.equal(await page.getAttribute('#acc-list li[data-acc="party-hat"]', 'aria-disabled'), 'true', 'no party hat for Capy today');
   await page.click('button[data-tab="yard"]');
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(SHOTS, 'pane-outfits.png') });
