@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "sprites", "concepts"))
-from styles import INK, STYLES  # noqa: E402
+import styles  # noqa: E402
+from styles import INK  # noqa: E402
 
 N = 32
 NAMES = {"swifty": "Swifty Rick", "miso": "Miso", "capy": "Capy"}
@@ -86,7 +87,8 @@ def tile(img, sc):
     return t
 
 
-def main():
+def main(set_name="STYLES", out="style-concepts.png", title="style concepts (hand-placed pixels, 32×32 at 4×)"):
+    STYLES = getattr(styles, set_name)
     f = lambda s: ImageFont.truetype("DejaVuSans-Bold.ttf", s)  # noqa: E731
     sc, gap, left, top = 4, 14, 200, 80
     T = N * sc
@@ -94,7 +96,7 @@ def main():
     H = top + len(STYLES) * (T + 40) + 10
     im = Image.new("RGBA", (W, H), "#FBF7FF")
     d = ImageDraw.Draw(im)
-    d.text((20, 20), "ErgoPets · style concepts (hand-placed pixels, 32×32 at 4×)", fill=INK, font=f(22))
+    d.text((20, 20), "ErgoPets · " + title, fill=INK, font=f(22))
     for i, pid in enumerate(NAMES):
         d.text((left + i * (T + gap), top - 24), NAMES[pid], fill="#E2342D", font=f(15))
     d.text((left + 3 * (T + gap) + 30, top - 24), "pane size (2×)", fill=INK, font=f(13))
@@ -115,8 +117,11 @@ def main():
             x += N * 2 + 8
         y += T + 40
     os.makedirs(os.path.join(ROOT, "docs", "preview"), exist_ok=True)
-    im.convert("RGB").save(os.path.join(ROOT, "docs", "preview", "style-concepts.png"))
+    im.convert("RGB").save(os.path.join(ROOT, "docs", "preview", out))
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1:
+        main(*sys.argv[1:])
+    else:
+        main()

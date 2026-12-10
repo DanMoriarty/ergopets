@@ -184,3 +184,87 @@ STYLES = {
     "V2 · Desktop side": {"miso": MISO_SIDE, "swifty": SWIFTY_SIDE, "capy": CAPY_SIDE, "treat": "ink"},
     "V3 · Cosy front": {"miso": MISO_FRONT, "swifty": SWIFTY_FRONT, "capy": CAPY_FRONT, "treat": "cosy"},
 }
+
+
+# ================================================================== round 4
+# Daniel's notes (11 Dec): chubby kawaii SIDE views like Bexcellent's bird and
+# exclusiveOlive's capybaras; Capy needs Rainloaf-style capybara features (flat
+# head, blunt square snout, dark nose, small back ear, short dark legs, patches);
+# Swifty only needs to be red with a long tail; no skinny realism; a tiny kawaii
+# rear detail is welcome. Fill only: the outline is added automatically.
+
+CAPY_SIDE4 = dict(
+    palette={"B": "#C98B55", "D": "#9A5B32", "L": "#DDA36D", "S": "#6B3F28", "T": "#553020", "N": "#3E2418"},
+    full=[
+        ".....................DD.........",
+        "....................BBBBBBBB....",
+        "...................BBBBBBBBBB...",
+        "...................BBBBBKBBBBB..",
+        "..........BBBBBBBBBBBBBKBBBBBNN.",
+        "........BBBBBBDDBBBBBBBBBBBBBNN.",
+        ".......BBBBBBBBBBBBBBBBBBBBBBBB.",
+        "......BBBBBBBBBBDDBBBBBBBBBKKB..",
+        "......BBBDDBBBBBBBBBBBDDDDDDB...",
+        "......BBBBBBBBBBBBBBBBBBBBBB....",
+        "......BBBBBBBBBBBBBBBBBBBBB.....",
+        "......BBBBBBBBBBBBBBBBBBBBB.....",
+        "......BBBBBBBBBBBBBBBBBBBBB.....",
+        ".......LLLLLLLLLLLLLLLLLLL......",
+        ".......SSS.TTT.....SSS.TTT......",
+        ".......SSS.TTT.....SSS.TTT......",
+        ".......SSS.TTT.....SSS.TTT......",
+        ".......SSS.TTT.....SSS.TTT......",
+    ],
+)
+
+MISO_SIDE4 = dict(
+    palette={"O": "#F2A65A", "D": "#D27A36", "C": "#FFF1DC", "P": "#F7A7B4"},
+    full=[
+        "....................O.....O.....",
+        "...................OO....OO.....",
+        "..OO...............OPO..OPO.....",
+        ".OOO..............OOOOOOOOOOO...",
+        ".OO..............OOODOODOOOOOO..",
+        ".OO..............OOOOOOOOOOOOO..",
+        ".OO..............OOOOOKOOOOKOO..",
+        "..OO.............OOOOOKOOOOKOO..",
+        "..OO.............OOOPOOOCPCOPO..",
+        "...OO..OOOOOOOOOOOOOOOOOCKCOOO..",
+        "....OOOOODOOODOOOOOOOOOOOOOOO...",
+        "....OOOOOODOOODOOOOOOOOOOOOO....",
+        "....OOOOOOOOOOOOOOOOOCCCCOO.....",
+        "....KOOOOOOOOOOOOOOOCCCCCO......",
+        "....OOOOOOOOOOOOOOOOCCCCO.......",
+        ".....OOOOOOOOOOOOOOOOCCO........",
+        "......CC.OO.......CC.OO.........",
+        "......CC.OO.......CC.OO.........",
+    ],
+)
+
+SWIFTY_SIDE4 = dict(
+    palette={"R": "#E2342D", "D": "#A3211C", "F": "#FFF5EE", "Y": "#FFC83D", "W": "#FFFFFF"},
+    full=[
+        "..............RRRRRR............",
+        "............RRRRRRRRRR..........",
+        "...........RRRRRRRRRRRR.........",
+        "..........RRRRRRRRRRRRRR........",
+        ".........RRRRRRRRRRRKWRRR.......",
+        ".........RRRRRRRRRRRKKRFFR......",
+        ".........RRRRRRRRRRRRRFFFFYY....",
+        ".........RRRDDDDDRRRRFFFFFY.....",
+        ".........RRDDDDDDDRRRFFFFF......",
+        ".........RRRDDDDDDDRRFFFF.......",
+        "......DDDRRRRDDDDDRRRFFFF.......",
+        "...DDDDDDRRRRRRRRRRRFFF.........",
+        "DDDDD....RRRRRRRRRRRRR..........",
+        "...DDDD...RRRRRRRRRRR...........",
+        "DDDD........RRRRRRR.............",
+        "..............Y..Y..............",
+        ".............YY.YY..............",
+    ],
+)
+
+ROUND4 = {
+    "Cosy outline (V3)": {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "capy": CAPY_SIDE4, "treat": "cosy"},
+    "Ink outline": {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "capy": CAPY_SIDE4, "treat": "ink"},
+}

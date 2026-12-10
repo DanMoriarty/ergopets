@@ -2,6 +2,11 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 5 · 11 Dec 2026
+- Daniel chose V3 (cosy) and sent reference screenshots; his notes are in `docs/STYLE_REFERENCES.md`.
+- Round 4: chubby kawaii side views of Swifty Rick, Miso and Capy, in cosy and ink outlines. Render: `python3 tools/concepts.py ROUND4 round4-side.png "round 4 · kawaii side views"` → `docs/preview/round4-side.png`.
+- **Waiting on Daniel:** approval of the round-4 look, and cosy vs ink outline.
+
 ## Checkpoint 4 · 11 Dec 2026
 - Route A chosen by Daniel: hand-placed pixels, a few style versions, for Swifty Rick, Miso and Capy only.
 - Three directions drawn: V1 kawaii front (ink outline, flat), V2 desktop side (VS Code Pets / oneko-like), V3 cosy front (V1 drawings with coloured outlines and rim shading). Source: `sprites/concepts/styles.py`; render: `python3 tools/concepts.py` → `docs/preview/style-concepts.png`.

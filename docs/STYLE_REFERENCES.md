@@ -1,5 +1,15 @@
 # Style references (for study only, never copied or shipped)
 
+## Daniel's style notes (11 Dec 2026)
+- **Closest overall style:** exclusiveOlive's Capybaras: chubby, bold outline, flat colour plus darker patches.
+- **Kawaii side view:** Bexcellent's bird, a round blob body with a big eye.
+- **Capybara anatomy:** Rainloaf's actually reads as a capybara: flat blocky head, blunt snout, dark nose, small ear, short dark legs.
+- **Animation:** girlypixels' birds: the head dips and other body parts move too, not just a whole-sprite bob.
+- **Loved:** ToffeeCraft's frog; ToffeeCraft's side-view birds are fine too.
+- **Swifty Rick:** needn't be swift-accurate. Red plus a long tail is enough.
+- **A tiny kawaii rear detail is welcome** (as in some cat packs).
+- **Disliked:** skinny, realistic animals (e.g. Luizmelo's cats): "creepy, anti-kawaii".
+
 Chosen direction: **V3 · Cosy front** (Daniel, 11 Dec 2026). These references inform proportions, palettes, outlines and animation sets. Most are paid or restrictively licensed; none of this art goes into ErgoPets.
 
 ## Cats (Miso)
