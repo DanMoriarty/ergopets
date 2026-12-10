@@ -6,6 +6,7 @@ Short checkpoint log, newest first. Any session should be able to resume from th
 - Daniel ran `npm start` on his PC: the pane loads in Excel, but it showed "Couldn't connect to Excel events". Cause: the manifest asked for `ReadDocument`; Excel's JS API needs `ReadWriteDocument`. Fixed. The pane now also shows the error code if registration ever fails.
 - Party hat is birthday-only (see DECISIONS); the wardrobe pet picker now re-renders.
 - Tests: 21 + 16 pass.
+- Interface concepts on a design canvas (claude.ai artifact "ErgoPets interface concepts"): A PetPhone (light and dark), B Toy tray (dark), C Pocket journal (light). All are full-pane yards with pets at 1× on an original forest scene (`tools/backgrounds.py`). **Waiting on Daniel** to pick a direction and a pet size.
 - **Daniel's feedback for the next build:** wants VS Code Pets-style pretty background art (that art has no licence, so we need an original scene); smaller pets roaming the bottom of the whole pane (no boxes on boxes); dark mode matching Office; a kawaii-but-elegant game-like UI ("Animal Crossing for Excel"). Concepts are being prepared for him to choose from.
 
 ## Checkpoint 11 · 11 Dec 2026 · local sideloading
