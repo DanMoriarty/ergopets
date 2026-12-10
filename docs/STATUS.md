@@ -2,6 +2,13 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 8 · 11 Dec 2026
+- **Approved by Daniel:** round-5 side views, cosy outline (see DECISIONS).
+- Biscuit drawn in the approved style.
+- First idle animation (rest, head dip, rest, blink) for all five: `python3 tools/animate_concepts.py` → `docs/preview/idle-test.gif` and `idle-test.png`.
+- **Waiting on Daniel:** feedback on Biscuit and the idle motion.
+- **Next:** richer motion in the girlypixels style (tail, wings and ears move separately), front and rear views, the remaining states (walk/fly, sit, sleep, happy, play), then move the approved art into the sprite pipeline (sheets, layer masks, manifests, anchors).
+
 ## Checkpoint 7 · 11 Dec 2026
 - Daniel: Capy's head shape was wrong. Redrawn as a capybara head: big deep rectangle, flat top, blunt vertical muzzle, nostril at top front, eye high and back, tiny ear, long jaw.
 - Frog named **Pickle** (agent's pick at Daniel's request; easy to change).

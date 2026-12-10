@@ -300,3 +300,42 @@ ROUND5 = {
     "Cosy outline (V3)": {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "capy": CAPY_SIDE4, "frog": FROG_SIDE5, "treat": "cosy"},
     "Ink outline": {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "capy": CAPY_SIDE4, "frog": FROG_SIDE5, "treat": "ink"},
 }
+
+
+BISCUIT_SIDE5 = dict(
+    palette={"O": "#E3A75C", "E": "#8E5429", "C": "#FFF1DC", "d": "#C98A45", "P": "#F27C8A", "N": "#2B1B1E"},
+    full=[
+        "..................OOOOO.........",
+        ".................OOOOOOO........",
+        "................EEOOOOOOO.......",
+        "...............EEEOOOOKOOO......",
+        "...............EEEOOOOKOOCCCN...",
+        "...............EEEOOOOOOCCCCN...",
+        "...O...........EEEOOOOOOCCCC....",
+        "..OO............EEOOOOOOOKCC....",
+        "..OO.............OOOOOOOOCC.....",
+        "...OO...OOOOOOOOOOOOOOOOC.......",
+        "....OOOOOOOOOOOOOOOOOOCCC.......",
+        "....KOOOOOOOOOOOOOOOOCCCC.......",
+        "....OOOOOOOOOOOOOOOOOCCC........",
+        "....OOOOOOOOOOOOOOOOOCC.........",
+        ".....OOOOOOOOOOOOOOOOO..........",
+        "......OO.dd.......OO.dd.........",
+        "......OO.dd.......OO.dd.........",
+        "......OO.dd.......OO.dd.........",
+        "......CC.dd.......CC.dd.........",
+    ],
+)
+
+# Approved cast look (Daniel, 11 Dec 2026): round-5 side views, cosy outline.
+CAST5 = {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "biscuit": BISCUIT_SIDE5, "capy": CAPY_SIDE4, "frog": FROG_SIDE5}
+
+# Idle animation rigs, in authored (unshifted) coordinates:
+# head = (x0, y0, x1, y1) box that dips 1px; eyes = pixels that close on blink.
+RIGS = {
+    "swifty": {"head": (17, 0, 27, 6), "eyes": [(20, 4), (20, 5), (21, 4), (21, 5)]},
+    "miso": {"head": (16, 0, 30, 9), "eyes": [(22, 6), (22, 7), (27, 6), (27, 7)]},
+    "biscuit": {"head": (15, 0, 29, 8), "eyes": [(22, 3), (22, 4)]},
+    "capy": {"head": (17, 0, 30, 9), "eyes": [(23, 3), (23, 4)]},
+    "frog": {"head": (17, 0, 25, 2), "eyes": [(20, 1), (21, 1), (19, 2), (20, 2)]},
+}
