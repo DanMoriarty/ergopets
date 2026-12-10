@@ -24,11 +24,24 @@ Little companions for big spreadsheets. Free, open-source pixel pets that live i
 ## Repository layout
 | Folder | What's in it |
 |---|---|
-| `sprites/` | Original pet art: layered 32×32 sprite sheets and their source |
-| `tools/` | Scripts that build the sprite sheets and previews |
-| `docs/` | Status log, decisions and brief |
+| `src/engine/` | The pet engine: behaviour, movement, ball and unlocks. No Office or DOM code, so a future Windows companion can reuse it |
+| `src/render/` | Draws pets and accessories from the sprite data |
+| `src/pane/` | The Excel side pane ("Pet yard") and the only code that talks to Excel |
+| `src/assets/` | `pets.json` (generated sprite data) and icons |
+| `sprites/` | Hand-placed pixel art source (`concepts/styles.py`) and exported PNG sheets |
+| `tools/` | Sprite export, previews, build and a tiny local server |
+| `tests/` | Engine unit tests and Playwright tests with a mocked Office.js |
+| `docs/` | Status log, decisions, sideload guide, previews |
 
-More folders arrive as the build goes on (engine, pane, zoo, website).
+## Develop
+```
+python3 tools/export_pets.py           # art -> src/assets/pets.json and PNG sheets
+npm test                               # engine + build tests
+npm run test:e2e                       # pane tests in headless Chrome (CHROME_PATH to override)
+npm run serve                          # http://127.0.0.1:3000/pane/taskpane.html (demo mode)
+node tools/build.mjs https://host/path # dist/ + manifest.xml for sideloading
+```
+See [docs/SIDELOAD.md](docs/SIDELOAD.md) to try it in Excel.
 
 ## Licence
 - Code: [MIT](LICENSE)

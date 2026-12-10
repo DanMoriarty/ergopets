@@ -2,6 +2,26 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 10 · 11 Dec 2026 · add-in built
+Daniel: "continue until the add-in is built".
+
+**Done**
+- Sprite export with per-frame accessory anchors → `src/assets/pets.json`, `sprites/<id>/<id>.png` and `pet.json`.
+- Engine (`src/engine/`): wander; nap after idle; wake on edit; selection peek with address bubble (rate-limited); pet, treat, ball (physics, chase, kick) and nap; fly vs walk; break nudge; pause; wardrobe unlocks and streaks.
+- Pane (`src/pane/`): Yard, Pets (up to 4 in the yard), Make your pet (dog/cat, 6 presets, 3 colours, name, add, Save as picture), Wardrobe (6 items: 3 free, shades for a 7-day streak, scarf for 100 pats, Santa hat in December), Settings (reactions, nap delay, break nudge, two-click reset). Local storage only.
+- Manifest template, Home-tab "Pet yard" button, icons, `tools/build.mjs`, `docs/SIDELOAD.md` with the real-Excel checklist.
+
+**Tested (all run on 11 Dec 2026)**
+- `npm test`: 20 pass (18 engine, 2 build/manifest).
+- `npm run test:e2e`: 16 pass in headless Chrome with mocked Office.js, including proof that no values, ranges or `details` are read and nothing is written.
+- Screenshots checked by eye: `docs/preview/pane-*.png`, `saved-picture.png`.
+- **Not tested:** real Excel (needs hosting), Microsoft's manifest validator (it uploads the manifest externally).
+
+**Waiting on Daniel**
+- OK to set up free HTTPS hosting for sideloading (suggested: Cloudflare Pages from the private repo). Then the 6-step checklist in `docs/SIDELOAD.md`.
+
+**Next (plan steps 6–8):** zoo template, `pet.json` schema and preview-GIF Action; website (board E) and final README (board F); front and rear views and sit; release candidate.
+
 ## Checkpoint 9 · 11 Dec 2026
 - Daniel approved Biscuit and the idle base ("all good, continue").
 - All side-view states built from the hand art with rig ops (`tools/states.py`; rigs in `sprites/concepts/styles.py`): idle (dip, tail flick, blink); walk (alternating leg lift and bob; Swifty Rick and Pickle hop); happy (^^ eyes, jump); sleep (legs tucked, eyes shut, Zs); fly for Swifty Rick (wing flap).

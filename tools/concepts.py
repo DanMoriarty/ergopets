@@ -14,6 +14,7 @@ import styles  # noqa: E402
 from styles import INK  # noqa: E402
 
 N = 32
+LAST_SHIFT = 0
 NAMES = {"swifty": "Swifty Rick", "miso": "Miso", "capy": "Capy", "frog": "Pickle"}
 N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
@@ -35,6 +36,8 @@ def grid(spec):
     last = max(y for y in range(len(g)) if any(c != "." for c in g[y]))
     first = min(y for y in range(len(g)) if any(c != "." for c in g[y]))
     shift = 29 - last
+    global LAST_SHIFT
+    LAST_SHIFT = shift
     out = [["."] * N for _ in range(N)]
     for y in range(first, last + 1):
         if 0 <= y + shift < N:

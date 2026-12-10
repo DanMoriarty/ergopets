@@ -1,0 +1,15 @@
+{
+  "id": "biscuit",
+  "name": "Biscuit",
+  "animal": "dog",
+  "sheet": "biscuit.png",
+  "frameSize": 32,
+  "states": [
+    "idle",
+    "walk",
+    "happy",
+    "sleep"
+  ],
+  "credit": "Ergoswift",
+  "licence": "CC-BY-4.0"
+}

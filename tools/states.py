@@ -16,7 +16,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "sprites", "concepts"))
 import concepts  # noqa: E402
-from styles import CAST5, INK, RIGS, SWIFTY_WING_UP  # noqa: E402
+from styles import ANCHORS, CAST5, INK, RIGS, SWIFTY_WING_UP  # noqa: E402
 
 NAMES = {"swifty": "Swifty Rick", "miso": "Miso", "biscuit": "Biscuit", "capy": "Capy", "frog": "Pickle"}
 PAD = 6  # rows of headroom above the art for hops, wings and Zs
@@ -31,6 +31,7 @@ class Pose:
         self.g = [["."] * 32 for _ in range(PAD)] + rows
         self.lift = 0
         self.zs = 0
+        self.anchors = {k: list(v) for k, v in ANCHORS[pid].items()}
 
     def get(self, x, y):
         y += PAD
@@ -49,6 +50,10 @@ class Pose:
             self.set(x, y, ".")
         for x, y in cells:
             self.set(x + dx, y + dy, src[y + PAD][x])
+        for a in self.anchors.values():
+            if x0 <= a[0] <= x1 and y0 <= a[1] <= y1:
+                a[0] += dx
+                a[1] += dy
         return self
 
     def dip(self, n=1):
@@ -105,9 +110,14 @@ class Pose:
         return self
 
     def render(self):
+        return concepts.render(self.render_grid()[0], self.spec["palette"], "cosy")
+
+    def render_grid(self):
         rows = ["".join(r) for r in self.g]
         spec = dict(self.spec, full=rows)
         g = concepts.grid(spec)
+        dy = PAD + 6 + concepts.LAST_SHIFT - self.lift
+        anchors = {k: [a[0], a[1] + dy] for k, a in self.anchors.items()}
         if self.lift:
             g = g[self.lift:] + [["."] * 32 for _ in range(self.lift)]
         if self.zs:
@@ -118,7 +128,7 @@ class Pose:
                 for dx, ch in enumerate(row):
                     if ch == "K" and g[y0 + dy][x0 + dx] == ".":
                         g[y0 + dy][x0 + dx] = "K"
-        return concepts.render(g, self.spec["palette"], "cosy")
+        return g, anchors
 
 
 def P(pid):
@@ -134,7 +144,7 @@ def hopper(pid):
     return pid in ("swifty", "frog")
 
 
-def states(pid):
+def states(pid, raw=False):
     S = {}
     S["idle"] = [P(pid), P(pid).dip().flick_tail(), P(pid), P(pid).close_eyes()]
     if hopper(pid):
@@ -150,6 +160,8 @@ def states(pid):
     if pid == "swifty":
         S["fly"] = [lifted(P(pid).tuck_legs(), 4), lifted(P(pid).tuck_legs().wing_up(), 6),
                     lifted(P(pid).tuck_legs(), 5), lifted(P(pid).tuck_legs().wing_up().flick_tail(1), 5)]
+    if raw:
+        return S
     return {k: [f.render() for f in v] for k, v in S.items()}
 
 

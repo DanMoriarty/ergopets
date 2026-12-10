@@ -1,0 +1,18 @@
+{
+  "name": "ergopets",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Little companions for big spreadsheets: pixel pets for Microsoft Excel.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "sprites": "python3 tools/export_pets.py",
+    "test": "node --test tests/engine/*.test.mjs",
+    "test:e2e": "node --test tests/e2e/*.test.mjs",
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.63.0"
+  }
+}

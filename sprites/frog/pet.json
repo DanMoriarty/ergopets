@@ -1,0 +1,15 @@
+{
+  "id": "frog",
+  "name": "Pickle",
+  "animal": "frog",
+  "sheet": "frog.png",
+  "frameSize": 32,
+  "states": [
+    "idle",
+    "walk",
+    "happy",
+    "sleep"
+  ],
+  "credit": "Ergoswift",
+  "licence": "CC-BY-4.0"
+}

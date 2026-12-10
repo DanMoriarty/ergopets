@@ -1,0 +1,15 @@
+{
+  "id": "capy",
+  "name": "Capy",
+  "animal": "capybara",
+  "sheet": "capy.png",
+  "frameSize": 32,
+  "states": [
+    "idle",
+    "walk",
+    "happy",
+    "sleep"
+  ],
+  "credit": "Ergoswift",
+  "licence": "CC-BY-4.0"
+}

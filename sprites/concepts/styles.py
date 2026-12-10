@@ -347,3 +347,13 @@ RIGS = {
 
 # Swifty Rick's raised wing for the fly cycle (pixels above the back, y may be negative)
 SWIFTY_WING_UP = [(7, -5, 'D'), (8, -5, 'D'), (7, -4, 'D'), (8, -4, 'D'), (9, -4, 'D'), (10, -4, 'D'), (8, -3, 'D'), (9, -3, 'D'), (10, -3, 'D'), (11, -3, 'D'), (12, -3, 'D'), (9, -2, 'D'), (10, -2, 'D'), (11, -2, 'D'), (12, -2, 'D'), (13, -2, 'D'), (14, -2, 'D'), (10, -1, 'D'), (11, -1, 'D'), (12, -1, 'D'), (13, -1, 'D'), (14, -1, 'D'), (15, -1, 'D'), (11, 0, 'D'), (12, 0, 'D'), (13, 0, 'D'), (14, 0, 'D'), (15, 0, 'D'), (12, 1, 'D'), (13, 1, 'D'), (14, 1, 'D')]
+
+# Accessory anchors in authored coordinates: head = where a hat's bottom centre
+# sits, eye = the (front) eye, neck = where a bow tie or scarf centres.
+ANCHORS = {
+    "swifty": {"head": (17, 0), "eye": (20, 4), "neck": (22, 9)},
+    "miso": {"head": (23, 3), "eye": (22, 6), "neck": (21, 12)},
+    "biscuit": {"head": (21, 0), "eye": (22, 3), "neck": (21, 10)},
+    "capy": {"head": (24, 1), "eye": (23, 3), "neck": (21, 9)},
+    "frog": {"head": (21, 0), "eye": (20, 1), "neck": (22, 6)},
+}

@@ -1,0 +1,15 @@
+{
+  "id": "miso",
+  "name": "Miso",
+  "animal": "cat",
+  "sheet": "miso.png",
+  "frameSize": 32,
+  "states": [
+    "idle",
+    "walk",
+    "happy",
+    "sleep"
+  ],
+  "credit": "Ergoswift",
+  "licence": "CC-BY-4.0"
+}

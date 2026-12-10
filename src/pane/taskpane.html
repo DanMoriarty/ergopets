@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ErgoPets · Pet yard</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Pixelify+Sans:wght@500;700&display=swap">
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <header class="top">
+    <h1>ErgoPets</h1>
+    <span class="tag">Pet yard</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="yard" aria-selected="true">Yard</button>
+    <button role="tab" data-tab="pets" aria-selected="false">Pets</button>
+    <button role="tab" data-tab="wardrobe" aria-selected="false">Wardrobe</button>
+    <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+  </nav>
+
+  <main>
+    <section id="tab-yard" class="panel">
+      <canvas id="yard" aria-label="Pet yard: click a pet to pet it"></canvas>
+      <div class="actions">
+        <button class="btn" id="act-treat">Treat</button>
+        <button class="btn" id="act-ball">Ball</button>
+        <button class="btn" id="act-nap">Nap</button>
+        <button class="btn ghost" id="act-pause" aria-pressed="false">Pause</button>
+      </div>
+      <p class="hint" id="yard-hint">Click a pet to give it a pat.</p>
+      <p class="hint small" id="mode-note"></p>
+    </section>
+
+    <section id="tab-pets" class="panel" hidden>
+      <h2>In your yard</h2>
+      <p class="hint small">Pick up to 4 pets.</p>
+      <ul class="pet-list" id="pet-list"></ul>
+
+      <h2>Make your pet</h2>
+      <div class="maker card">
+        <canvas id="maker-preview" width="128" height="128"></canvas>
+        <div class="maker-fields">
+          <div class="seg" role="radiogroup" aria-label="Animal">
+            <button data-animal="dog" aria-checked="true" role="radio">Dog</button>
+            <button data-animal="cat" aria-checked="false" role="radio">Cat</button>
+          </div>
+          <div class="presets" id="presets"></div>
+          <label>Coat <input type="color" id="c-coat"></label>
+          <label>Ears / patches <input type="color" id="c-ears"></label>
+          <label>Chest <input type="color" id="c-chest"></label>
+          <label>Name <input type="text" id="maker-name" maxlength="16" placeholder="Name your pet"></label>
+          <div class="row">
+            <button class="btn" id="maker-add">Add to yard</button>
+            <button class="btn ghost" id="maker-save">Save as picture</button>
+          </div>
+          <a id="maker-download" hidden></a>
+          <p class="hint small" id="maker-msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-wardrobe" class="panel" hidden>
+      <h2>Wardrobe</h2>
+      <label class="inline">Dress up <select id="wardrobe-pet"></select></label>
+      <canvas id="wardrobe-preview" width="128" height="128"></canvas>
+      <ul class="acc-list" id="acc-list"></ul>
+    </section>
+
+    <section id="tab-settings" class="panel" hidden>
+      <h2>Settings</h2>
+      <label class="check"><input type="checkbox" id="set-reactions"> React to my work (nap when idle, wake on edits, peek at selections)</label>
+      <label class="inline">Nap after
+        <select id="set-sleep">
+          <option value="60000">1 minute</option>
+          <option value="120000">2 minutes</option>
+          <option value="300000">5 minutes</option>
+          <option value="600000">10 minutes</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="set-break"> Stretch-break nudge about every 50 minutes</label>
+      <p class="hint small">ErgoPets only notices <em>that</em> you edited or moved the selection. It never reads, stores or sends your cell values, and it never writes to your workbook.</p>
+      <button class="btn danger" id="set-reset">Reset ErgoPets</button>
+      <p class="hint small" id="reset-msg" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="foot">Made by <a href="https://ergoswift.tools" target="_blank" rel="noopener">Ergoswift</a> · free &amp; open source</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
