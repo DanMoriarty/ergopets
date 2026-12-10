@@ -194,31 +194,33 @@ STYLES = {
 # rear detail is welcome. Fill only: the outline is added automatically.
 
 CAPY_SIDE4 = dict(
-    palette={"B": "#C98B55", "D": "#9A5B32", "L": "#DDA36D", "S": "#6B3F28", "T": "#553020", "N": "#3E2418"},
+    palette={"B": "#D98D55", "D": "#A9643A", "H": "#B8723F", "S": "#6B3F28", "T": "#4E2C1C", "N": "#3E2418"},
     full=[
-        ".....................DD.........",
-        "....................BBBBBBBB....",
-        "...................BBBBBBBBBB...",
+        "......................DD........",
+        ".....................BBBBBBB....",
+        "....................BBBBBBBBB...",
         "...................BBBBBKBBBBB..",
-        "..........BBBBBBBBBBBBBKBBBBBNN.",
-        "........BBBBBBDDBBBBBBBBBBBBBNN.",
-        ".......BBBBBBBBBBBBBBBBBBBBBBBB.",
-        "......BBBBBBBBBBDDBBBBBBBBBKKB..",
-        "......BBBDDBBBBBBBBBBBDDDDDDB...",
-        "......BBBBBBBBBBBBBBBBBBBBBB....",
-        "......BBBBBBBBBBBBBBBBBBBBB.....",
-        "......BBBBBBBBBBBBBBBBBBBBB.....",
-        "......BBBBBBBBBBBBBBBBBBBBB.....",
-        ".......LLLLLLLLLLLLLLLLLLL......",
-        ".......SSS.TTT.....SSS.TTT......",
-        ".......SSS.TTT.....SSS.TTT......",
-        ".......SSS.TTT.....SSS.TTT......",
-        ".......SSS.TTT.....SSS.TTT......",
+        "..................BBBBBBKBBBBN..",
+        ".................BBBBBBBBBBBBN..",
+        "................BBBBBBBBBBBKKB..",
+        "....BBBBBBBBBBBBBBBBBBBDDDDDB...",
+        "...BBBBBBBBBBBBBBBBBBBBBBBB.....",
+        "...BBBBBBDDBBBBBBBBBBBBBB.......",
+        "...BBBBBBBBBBBBBBDDBBBBB........",
+        "...BBBBBBBBBBBBBBBBBBBBB........",
+        "...BBBBBBBBBBBBBBBBBBBBB........",
+        "....HHHHHHHHHHHHHHHHHHH.........",
+        ".....BBBB.......BBB.............",
+        ".....SS..TT.....SS..TT..........",
+        ".....SS..TT.....SS..TT..........",
+        "....SS...TT.....SS..TT..........",
+        "....SS...TT.....SS..TT..........",
+        "...SSS..TTT....SSS.TTT..........",
     ],
 )
 
 MISO_SIDE4 = dict(
-    palette={"O": "#F2A65A", "D": "#D27A36", "C": "#FFF1DC", "P": "#F7A7B4"},
+    palette={"O": "#F2A65A", "D": "#D27A36", "C": "#FFF1DC", "P": "#F7A7B4", "d": "#D9873F"},
     full=[
         "....................O.....O.....",
         "...................OO....OO.....",
@@ -236,8 +238,10 @@ MISO_SIDE4 = dict(
         "....KOOOOOOOOOOOOOOOCCCCCO......",
         "....OOOOOOOOOOOOOOOOCCCCO.......",
         ".....OOOOOOOOOOOOOOOOCCO........",
-        "......CC.OO.......CC.OO.........",
-        "......CC.OO.......CC.OO.........",
+        "......OO.dd.......OO.dd.........",
+        "......OO.dd.......OO.dd.........",
+        "......OO.dd.......OO.dd.........",
+        "......CC.dd.......CC.dd.........",
     ],
 )
 
@@ -260,6 +264,7 @@ SWIFTY_SIDE4 = dict(
         "...DDDD...RRRRRRRRRRR...........",
         "DDDD........RRRRRRR.............",
         "..............Y..Y..............",
+        "..............Y..Y..............",
         ".............YY.YY..............",
     ],
 )
@@ -267,4 +272,30 @@ SWIFTY_SIDE4 = dict(
 ROUND4 = {
     "Cosy outline (V3)": {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "capy": CAPY_SIDE4, "treat": "cosy"},
     "Ink outline": {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "capy": CAPY_SIDE4, "treat": "ink"},
+}
+
+
+# Original frog (not a copy of any pack): round, glossy, lighter belly, orange-red feet.
+FROG_SIDE5 = dict(
+    palette={"G": "#62B84A", "D": "#3F8C36", "L": "#D2E57C", "R": "#EE6A3C", "W": "#FFFFFF", "P": "#F4A0A0"},
+    full=[
+        "...................GGGG.........",
+        "..................GGKWGG........",
+        "..........GGGGGGGGGKKGGG........",
+        "........GGGDGGGDGGGGGGGGG.......",
+        ".......GGGWGGGGGGGGGGGGGGG......",
+        "......GGGGDGGGGGGGGPGKKKKG......",
+        "......GGGGGGGGGGGGGGLLLLL.......",
+        "......DDDDGGGGGGGGGLLLLLL.......",
+        ".....DGGGGDGGGGGGGLLLLLL........",
+        ".....DGGGGGDGGGGLLLLLLG.........",
+        "......DGGGGGDLLLLLLLGGG.........",
+        "......RRRRRRR.......GR..........",
+        "...................RRRR.........",
+    ],
+)
+
+ROUND5 = {
+    "Cosy outline (V3)": {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "capy": CAPY_SIDE4, "frog": FROG_SIDE5, "treat": "cosy"},
+    "Ink outline": {"swifty": SWIFTY_SIDE4, "miso": MISO_SIDE4, "capy": CAPY_SIDE4, "frog": FROG_SIDE5, "treat": "ink"},
 }

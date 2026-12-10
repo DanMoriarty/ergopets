@@ -14,7 +14,7 @@ import styles  # noqa: E402
 from styles import INK  # noqa: E402
 
 N = 32
-NAMES = {"swifty": "Swifty Rick", "miso": "Miso", "capy": "Capy"}
+NAMES = {"swifty": "Swifty Rick", "miso": "Miso", "capy": "Capy", "frog": "Frog (name?)"}
 N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -89,23 +89,24 @@ def tile(img, sc):
 
 def main(set_name="STYLES", out="style-concepts.png", title="style concepts (hand-placed pixels, 32×32 at 4×)"):
     STYLES = getattr(styles, set_name)
+    names = [k for k in next(iter(STYLES.values())) if k != "treat"]
     f = lambda s: ImageFont.truetype("DejaVuSans-Bold.ttf", s)  # noqa: E731
     sc, gap, left, top = 4, 14, 200, 80
     T = N * sc
-    W = left + 3 * (T + gap) + 30 + 3 * (N * 2 + 8) + 20
+    W = left + len(names) * (T + gap) + 30 + len(names) * (N * 2 + 8) + 20
     H = top + len(STYLES) * (T + 40) + 10
     im = Image.new("RGBA", (W, H), "#FBF7FF")
     d = ImageDraw.Draw(im)
     d.text((20, 20), "ErgoPets · " + title, fill=INK, font=f(22))
-    for i, pid in enumerate(NAMES):
+    for i, pid in enumerate(names):
         d.text((left + i * (T + gap), top - 24), NAMES[pid], fill="#E2342D", font=f(15))
-    d.text((left + 3 * (T + gap) + 30, top - 24), "pane size (2×)", fill=INK, font=f(13))
+    d.text((left + len(names) * (T + gap) + 30, top - 24), "pane size (2×)", fill=INK, font=f(13))
     y = top
     for name, st in STYLES.items():
         d.text((20, y + T // 2 - 10), name, fill=INK, font=f(17))
         x = left
         smalls = []
-        for pid in NAMES:
+        for pid in names:
             img = render(grid(st[pid]), st[pid]["palette"], st["treat"])
             d.rectangle([x - 3, y - 3, x + T + 2, y + T + 2], fill=INK)
             im.alpha_composite(tile(img, sc), (x, y))

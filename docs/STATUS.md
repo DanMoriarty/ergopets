@@ -2,6 +2,13 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 6 · 11 Dec 2026
+- Daniel: round 4 "way better", but the legs were nubs and Capy was dome-shaped with no neck. Asked for a frog pet like ToffeeCraft's, smaller than the others.
+- Round 5: longer legs with dark lower legs and near/far separation for all pets; Capy rebuilt with a raised head, neck and flat back; Miso's and Swifty Rick's legs lengthened.
+- Frog added: an **original** design in the same spirit, not a near-copy, because ToffeeCraft's art can't be relicensed as our CC BY art. Name pending from Daniel.
+- Render: `python3 tools/concepts.py ROUND5 round5-side.png "round 5 · legs, Capy neck, new frog"`.
+- **Waiting on Daniel:** round-5 approval, cosy vs ink outline, and the frog's name.
+
 ## Checkpoint 5 · 11 Dec 2026
 - Daniel chose V3 (cosy) and sent reference screenshots; his notes are in `docs/STYLE_REFERENCES.md`.
 - Round 4: chubby kawaii side views of Swifty Rick, Miso and Capy, in cosy and ink outlines. Render: `python3 tools/concepts.py ROUND4 round4-side.png "round 4 · kawaii side views"` → `docs/preview/round4-side.png`.
