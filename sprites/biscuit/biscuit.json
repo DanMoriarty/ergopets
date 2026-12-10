@@ -1,0 +1,58 @@
+{
+  "id": "biscuit",
+  "name": "Biscuit",
+  "animal": "dog",
+  "frameSize": 32,
+  "groundRow": 29,
+  "facing": "right",
+  "sheet": "biscuit.png",
+  "layerSheet": "biscuit.layers.png",
+  "layers": [
+    "empty",
+    "outline",
+    "coat",
+    "patches",
+    "chest",
+    "eyes",
+    "eye-shine",
+    "nose",
+    "beak",
+    "cheek",
+    "fx"
+  ],
+  "recolourable": [
+    "coat",
+    "patches",
+    "chest"
+  ],
+  "palette": {
+    "coat": "#E0A458",
+    "patches": "#9A5B2E",
+    "chest": "#FFF1DC",
+    "nose": "#2B1B1E"
+  },
+  "states": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "durationsMs": [
+        500,
+        400,
+        500,
+        160
+      ]
+    },
+    "sleep": {
+      "row": 1,
+      "frames": 3,
+      "durationsMs": [
+        700,
+        700,
+        700
+      ]
+    }
+  },
+  "anchors": null,
+  "credit": "Ergoswift",
+  "licence": "CC-BY-4.0"
+}

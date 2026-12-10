@@ -1,0 +1,58 @@
+{
+  "id": "miso",
+  "name": "Miso",
+  "animal": "cat",
+  "frameSize": 32,
+  "groundRow": 29,
+  "facing": "right",
+  "sheet": "miso.png",
+  "layerSheet": "miso.layers.png",
+  "layers": [
+    "empty",
+    "outline",
+    "coat",
+    "patches",
+    "chest",
+    "eyes",
+    "eye-shine",
+    "nose",
+    "beak",
+    "cheek",
+    "fx"
+  ],
+  "recolourable": [
+    "coat",
+    "patches",
+    "chest"
+  ],
+  "palette": {
+    "coat": "#F29A4A",
+    "patches": "#C9672A",
+    "chest": "#FFF1DC",
+    "nose": "#F48FA0"
+  },
+  "states": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "durationsMs": [
+        500,
+        400,
+        500,
+        160
+      ]
+    },
+    "sleep": {
+      "row": 1,
+      "frames": 3,
+      "durationsMs": [
+        700,
+        700,
+        700
+      ]
+    }
+  },
+  "anchors": null,
+  "credit": "Ergoswift",
+  "licence": "CC-BY-4.0"
+}

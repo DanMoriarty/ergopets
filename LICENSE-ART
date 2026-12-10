@@ -1,0 +1,11 @@
+ErgoPets artwork licence
+
+All artwork in this repository (sprite sheets, sprite sources under sprites/,
+and images under pets/ and site/) is licensed under the Creative Commons
+Attribution 4.0 International licence (CC BY 4.0), unless a pet.json names a
+different credit or licence for that pet.
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Attribution: "ErgoPets art by Ergoswift" plus the artist credit in the
+relevant pet.json.
