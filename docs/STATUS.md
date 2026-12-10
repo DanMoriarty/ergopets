@@ -2,6 +2,11 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 4 · 11 Dec 2026
+- Route A chosen by Daniel: hand-placed pixels, a few style versions, for Swifty Rick, Miso and Capy only.
+- Three directions drawn: V1 kawaii front (ink outline, flat), V2 desktop side (VS Code Pets / oneko-like), V3 cosy front (V1 drawings with coloured outlines and rim shading). Source: `sprites/concepts/styles.py`; render: `python3 tools/concepts.py` → `docs/preview/style-concepts.png`.
+- **Waiting on Daniel:** pick a direction and give per-pet notes. Biscuit and the remaining animation states come after.
+
 ## Checkpoint 3 · 11 Dec 2026
 - Daniel rejected v2: shading made "bubbles and tumours", and side-only views aren't enough.
 - Root cause: pets built from geometric primitives with auto-shading per primitive, no agreed style target, agent self-approval, views never confirmed. Full review in the chat of 11 Dec.

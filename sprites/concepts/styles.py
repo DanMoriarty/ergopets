@@ -1,0 +1,186 @@
+"""Hand-placed 32x32 style concepts (round 3). Every pixel is typed by hand.
+
+Front views are authored as the LEFT HALF (16 columns) and mirrored, then
+`extra` pixels add asymmetric details. Side views are authored full width.
+'.' is empty, 'K' is ink. Missing silhouette outline is filled in with ink,
+and art is bottom-aligned so feet sit on row 29.
+"""
+
+INK = "#2B1B1E"
+
+# ------------------------------------------------------------------ Miso front
+MISO_FRONT = dict(
+    palette={"O": "#F29A4A", "D": "#C9672A", "C": "#FFF1DC", "P": "#F48FA0", "W": "#FFFFFF"},
+    half=[
+        "......K.........",
+        ".....KOK........",
+        ".....KPOK.......",
+        "....KOPPOK......",
+        "....KOPPPOKKKKKK",
+        "...KOOPPOOOOOOOO",
+        "...KOOOOOOOODOOD",
+        "..KOOOOOOOOOODOO",
+        "..KOOOOOOOOOOOOO",
+        "..KOOOKKKOOOOOOO",
+        ".KOOOKKWKKOOOOOO",
+        ".KOOOKKKKKOOOOOO",
+        ".KDOOKKKKKOOOOOO",
+        ".KOOOOKKKOOOCCCP",
+        ".KOPPOOOOOOCCCCK",
+        ".KDOOOOOOOOCCKKC",
+        "..KOOOOOOOOOCCCC",
+        "...KKOOOOOOOOOOO",
+        ".....KKKOOOOCCCC",
+        "......KOOOOCCCCC",
+        "......KDOOOCCCCC",
+        ".....KOODOOCCCCC",
+        ".....KOOOOOOCCCC",
+        ".....KODOOOOKCCC",
+        ".....KOOOOOKCCCK",
+        ".....KOOOOOKCCCK",
+        "......KKKKKKKKKK",
+    ],
+    # tail curling up the right side
+    extra=[(27, 25, "O"), (28, 24, "O"), (28, 23, "D"), (28, 22, "O"), (28, 21, "O"), (27, 20, "O"),
+           (27, 24, "O"), (27, 21, "O")],
+)
+
+# ------------------------------------------------------------------ Swifty Rick front
+SWIFTY_FRONT = dict(
+    palette={"R": "#E2342D", "D": "#A3211C", "F": "#FFF5EE", "Y": "#FFC83D", "W": "#FFFFFF"},
+    half=[
+        "...........KKKKK",
+        ".........KKRRRRR",
+        "........KRRRRRRR",
+        ".......KRRRRRRRR",
+        "......KRRRRRRRRR",
+        ".....KRRRRRRRRRR",
+        ".....KRDDDDRRRRR",
+        "....KRRKKKRRRRRR",
+        "....KRKKWKKRRRRR",
+        "....KRKKKKKRRRRR",
+        "....KRFKKKFFRRKK",
+        "...KRRFFFFFFFFKY",
+        "..KDKRFFFFFFFFKY",
+        ".KDDKRFFFFFFFFFK",
+        ".KDDKRFFFFFFFFFF",
+        ".KDDKRRFFFFFFFFF",
+        "KDDDKRRFFFFFFFFF",
+        "KDDKRRRRFFFFFFFF",
+        "KDDKRRRRRFFFFFFF",
+        "KDKKRRRRRRRFFFFF",
+        "KDK.KRRRRRRRRRRR",
+        "KK...KRRRRRRRRRR",
+        "K.....KKRRRRRRRR",
+        "........KKKKKKKK",
+        ".............K..",
+        "............KKK.",
+    ],
+    # the "Rick" quiff
+    extra=[(15, -1, "R"), (16, -1, "R"), (17, -2, "R"), (18, -2, "R"), (16, -2, "R")],
+)
+
+# ------------------------------------------------------------------ Capy front
+CAPY_FRONT = dict(
+    palette={"B": "#A9744A", "D": "#7A5032", "L": "#C8956A", "N": "#4A2E22", "W": "#FFFFFF"},
+    half=[
+        "....KKK.........",
+        "...KDDDKKKKKKKKK",
+        "...KDBBBBBBBBBBB",
+        "..KBBBBBBBBBBBBB",
+        "..KBBBBBBBBBBBBB",
+        ".KBBBBBBBBBBBBBB",
+        ".KBBBBBKWBBBBBBB",
+        ".KBBBBBKKBBBBBBB",
+        ".KBBBBBBBBBBBBBB",
+        ".KBBBBBBLLLLLLLL",
+        ".KBBBBBLLLLNNLLL",
+        ".KBBBBLLLLLLLLLL",
+        ".KBBBBLLLLLLLLLK",
+        ".KBBBBLLLLLLKKLL",
+        "..KBBBBLLLLLLLLL",
+        "..KBBBBBLLLLLLLL",
+        "...KKBBBKKKKKKKK",
+        "....KBBBBBBBBBBB",
+        "...KBBBBBBBBBBBB",
+        "...KBBBBBBBBBBBB",
+        "...KDBBBBBBBBBBB",
+        "...KDBBBBBBBBBBB",
+        "...KDBBKBBBBKBBB",
+        "....KDBKDDDDKBBB",
+        ".....KKKKKKKKKKK",
+    ],
+    extra=[],
+)
+
+# ------------------------------------------------------------------ side views (full width)
+MISO_SIDE = dict(
+    palette={"O": "#F29A4A", "D": "#C9672A", "C": "#FFF1DC", "P": "#F48FA0", "d": "#D9803A"},
+    full=[
+        "....................O....O......",
+        "....................OO..OO......",
+        "...................OPOOOOPO.....",
+        "..O................OODODODOO....",
+        ".OO................OOOOOOOOOO...",
+        ".OO...............OOOOOKOOOOO...",
+        ".O................OOOOOOKOOCCP..",
+        ".O...............OOOOOOOOOCCCC..",
+        ".OO...OOOOOOOOOOOOOOOOOOOCC.....",
+        "..OO.OOODOOODOOODOOOOOCCC.......",
+        "...OOOOOODOOODOOODOOOCCCC.......",
+        "....OOOOOOOOOOOOOOOOOCCC........",
+        ".....OOOOOOOOOOOOOOOOOC.........",
+        "......OO.dd......OO.dd..........",
+        "......OO.dd......OO.dd..........",
+        "......OO.dd......OO.dd..........",
+        "......CC.CC......CC.CC..........",
+    ],
+)
+
+SWIFTY_SIDE = dict(
+    palette={"R": "#E2342D", "D": "#A3211C", "F": "#FFF5EE", "Y": "#FFC83D", "W": "#FFFFFF"},
+    full=[
+        "......................RR........",
+        ".....................RRRRR......",
+        "....................RRRRRRR.....",
+        "...................RRRRKWRRR....",
+        "...................RRRRKKRRRYY..",
+        "..................RRRRRRFFFFY...",
+        ".........DDDDDDRRRRRRRFFFF......",
+        "......DDDDDDDDDDDRRRRFFFF.......",
+        "...DDDDDDDDDDDDDDDDRRRRF........",
+        "DDDDDDDDDDDDDDDRRRRRRRR.........",
+        "..DD.....RRRRRRRRRRRRR..........",
+        ".D.D......RRRRRRRRRR............",
+        "D...D.........K..K..............",
+        "D....D.......KK.KK..............",
+    ],
+)
+
+CAPY_SIDE = dict(
+    palette={"B": "#A9744A", "D": "#7A5032", "L": "#C8956A", "N": "#4A2E22", "W": "#FFFFFF"},
+    full=[
+        "......................DD........",
+        "...........BBBBBBBBBDBBBBBB.....",
+        "........BBBBBBBBBBBBBBBBBBBBB...",
+        "......BBBBBBBBBBBBBBBBBBKWBBBB..",
+        ".....BBBBBBBBBBBBBBBBBBBKKBBBBN.",
+        "....BBBBBBBBBBBBBBBBBBBBBBBBBBB.",
+        "....BBBBBBBBBBBBBBBBBBLLLLLLLLL.",
+        "...BBBBBBBBBBBBBBBBBBLLLLLLLKKL.",
+        "...BBBBBBBBBBBBBBBBBBKLLLLLLLL..",
+        "...BBBBBBBBBBBBBBBBBBBKKKKKKKK..",
+        "...BBBBBBBBBBBBBBBBBBBBBB.......",
+        "....BBBBBBBBBBBBBBBBBBBBB.......",
+        "....LLLLLLLLLLLLLLLLLLLL........",
+        ".....BBB.DDD.....BBB.DDD........",
+        ".....BBB.DDD.....BBB.DDD........",
+        ".....BBB.DDD.....BBB.DDD........",
+    ],
+)
+
+STYLES = {
+    "V1 · Kawaii front": {"miso": MISO_FRONT, "swifty": SWIFTY_FRONT, "capy": CAPY_FRONT, "treat": "ink"},
+    "V2 · Desktop side": {"miso": MISO_SIDE, "swifty": SWIFTY_SIDE, "capy": CAPY_SIDE, "treat": "ink"},
+    "V3 · Cosy front": {"miso": MISO_FRONT, "swifty": SWIFTY_FRONT, "capy": CAPY_FRONT, "treat": "cosy"},
+}
