@@ -2,6 +2,11 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 7 · 11 Dec 2026
+- Daniel: Capy's head shape was wrong. Redrawn as a capybara head: big deep rectangle, flat top, blunt vertical muzzle, nostril at top front, eye high and back, tiny ear, long jaw.
+- Frog named **Pickle** (agent's pick at Daniel's request; easy to change).
+- **Waiting on Daniel:** approval of Capy's head and the round-5 set, and cosy vs ink outline.
+
 ## Checkpoint 6 · 11 Dec 2026
 - Daniel: round 4 "way better", but the legs were nubs and Capy was dome-shaped with no neck. Asked for a frog pet like ToffeeCraft's, smaller than the others.
 - Round 5: longer legs with dark lower legs and near/far separation for all pets; Capy rebuilt with a raised head, neck and flat back; Miso's and Swifty Rick's legs lengthened.

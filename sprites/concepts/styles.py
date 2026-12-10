@@ -194,22 +194,23 @@ STYLES = {
 # rear detail is welcome. Fill only: the outline is added automatically.
 
 CAPY_SIDE4 = dict(
+    # Capybara head: big deep rectangle, flat top, blunt vertical muzzle,
+    # nostril at top front, eye high and back, tiny ear top back, long jaw.
     palette={"B": "#D98D55", "D": "#A9643A", "H": "#B8723F", "S": "#6B3F28", "T": "#4E2C1C", "N": "#3E2418"},
     full=[
-        "......................DD........",
-        ".....................BBBBBBB....",
-        "....................BBBBBBBBB...",
-        "...................BBBBBKBBBBB..",
-        "..................BBBBBBKBBBBN..",
-        ".................BBBBBBBBBBBBN..",
-        "................BBBBBBBBBBBKKB..",
-        "....BBBBBBBBBBBBBBBBBBBDDDDDB...",
-        "...BBBBBBBBBBBBBBBBBBBBBBBB.....",
-        "...BBBBBBDDBBBBBBBBBBBBBB.......",
-        "...BBBBBBBBBBBBBBDDBBBBB........",
-        "...BBBBBBBBBBBBBBBBBBBBB........",
-        "...BBBBBBBBBBBBBBBBBBBBB........",
-        "....HHHHHHHHHHHHHHHHHHH.........",
+        "...................DD...........",
+        "...................BBBBBBBBBB...",
+        "..................BBBBBBBBBBBN..",
+        "........BBBBBBBBBBBBBBBKBBBBBN..",
+        ".....BBBBBBBBBBBBBBBBBBKBBBBBB..",
+        "....BBBBBBBBBBBBBBBBBBBBBBBBBB..",
+        "...BBBBBBDDBBBBBBBBBBBBBBBBBBB..",
+        "...BBBBBBBBBBBBBBBBBBBBBBBBBBB..",
+        "...BBBBBBBBBBBBBDDBBBBBBBBBKKB..",
+        "...BBBBBBBBBBBBBBBBBBBDDDDDDD...",
+        "...BBBBBBBBBBBBBBBBBBBB.........",
+        "...BBBBBBBBBBBBBBBBBBBB.........",
+        "....HHHHHHHHHHHHHHHHHH..........",
         ".....BBBB.......BBB.............",
         ".....SS..TT.....SS..TT..........",
         ".....SS..TT.....SS..TT..........",
@@ -275,7 +276,7 @@ ROUND4 = {
 }
 
 
-# Original frog (not a copy of any pack): round, glossy, lighter belly, orange-red feet.
+# Pickle, the frog. Original design (not a copy of any pack): round, glossy, lighter belly, orange-red feet.
 FROG_SIDE5 = dict(
     palette={"G": "#62B84A", "D": "#3F8C36", "L": "#D2E57C", "R": "#EE6A3C", "W": "#FFFFFF", "P": "#F4A0A0"},
     full=[

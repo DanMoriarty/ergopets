@@ -14,7 +14,7 @@ import styles  # noqa: E402
 from styles import INK  # noqa: E402
 
 N = 32
-NAMES = {"swifty": "Swifty Rick", "miso": "Miso", "capy": "Capy", "frog": "Frog (name?)"}
+NAMES = {"swifty": "Swifty Rick", "miso": "Miso", "capy": "Capy", "frog": "Pickle"}
 N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 

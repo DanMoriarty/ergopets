@@ -11,6 +11,7 @@ Little companions for big spreadsheets. Free, open-source pixel pets that live i
 | Miso | cat |
 | Biscuit | dog |
 | Capy | capybara |
+| Pickle | frog |
 
 ## What it does (first version)
 - **Pet yard:** a side pane in Excel (Windows, Mac and web) where your pets live.
