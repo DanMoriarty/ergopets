@@ -33,6 +33,16 @@ Little companions for big spreadsheets. Free, open-source pixel pets that live i
 | `tests/` | Engine unit tests and Playwright tests with a mocked Office.js |
 | `docs/` | Status log, decisions, sideload guide, previews |
 
+## Try it in Excel (desktop)
+Needs Node.js 18+ and Excel on Windows or Mac.
+```
+npm install      # first time only
+npm start        # HTTPS dev server + opens Excel with ErgoPets sideloaded
+npm stop         # when you're done: unloads the add-in and stops the server
+```
+The first `npm start` installs a trusted localhost certificate; say Yes when asked. In Excel, open **Home > Pet yard**.
+For Excel on the web: `npm run start:web -- --document "<link to a workbook in OneDrive/SharePoint>"`.
+
 ## Develop
 ```
 python3 tools/export_pets.py           # art -> src/assets/pets.json and PNG sheets

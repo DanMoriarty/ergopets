@@ -21,3 +21,15 @@ test('manifest URLs all resolve to built files', () => {
 test('build refuses a non-HTTPS address', () => {
   assert.throws(() => build('http://example.test', fs.mkdtempSync(path.join(os.tmpdir(), 'ep-'))));
 });
+
+test('the committed localhost manifest is current and its files exist in src/', async () => {
+  const { writeManifest } = await import('../../tools/build.mjs');
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ep-')), 'm.xml');
+  writeManifest('https://localhost:3000', tmp);
+  const committed = fs.readFileSync(new URL('../../manifest.xml', import.meta.url), 'utf8');
+  assert.equal(committed, fs.readFileSync(tmp, 'utf8'), 'run `npm run manifest` to refresh manifest.xml');
+  const src = new URL('../../src/', import.meta.url).pathname;
+  for (const m of committed.matchAll(/"https:\/\/localhost:3000\/([^"]+)"/g)) {
+    assert.ok(fs.existsSync(path.join(src, m[1])), `missing src/${m[1]}`);
+  }
+});

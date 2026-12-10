@@ -6,13 +6,28 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
+    "start": "office-addin-debugging start manifest.xml desktop --app excel --dev-server \"npm run dev-server\" --dev-server-port 3000",
+    "start:web": "office-addin-debugging start manifest.xml web --app excel --dev-server \"npm run dev-server\" --dev-server-port 3000",
+    "stop": "office-addin-debugging stop manifest.xml",
+    "dev-server": "node tools/dev-server.mjs",
+    "demo": "node tools/serve.mjs",
+    "manifest": "node tools/build.mjs --manifest-only https://localhost:3000",
     "sprites": "python3 tools/export_pets.py",
     "test": "node --test tests/engine/*.test.mjs",
     "test:e2e": "node --test tests/e2e/*.test.mjs",
-    "build": "node tools/build.mjs",
-    "serve": "node tools/serve.mjs"
+    "build": "node tools/build.mjs"
   },
   "devDependencies": {
+    "office-addin-debugging": "^7.0.1",
+    "office-addin-dev-certs": "^3.0.1",
     "playwright-core": "^1.63.0"
+  },
+  "config": {
+    "app_to_debug": "excel",
+    "app_type_to_debug": "desktop",
+    "dev_server_port": 3000
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

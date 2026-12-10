@@ -2,6 +2,11 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 11 · 11 Dec 2026 · local sideloading
+- Daniel asked for the same workflow as Magnetic Slicer: a project folder where `npm start` launches Excel with the add-in.
+- Added the standard Office tooling: `npm start` / `npm run start:web` / `npm stop` (office-addin-debugging), `npm run dev-server` (HTTPS on localhost:3000 with office-addin-dev-certs), committed `manifest.xml` for localhost (`npm run manifest` refreshes it; a test checks it's current).
+- **Tested here:** the HTTPS dev server starts, installs the dev certificate and serves the pane over verified TLS. **Not tested here:** `npm start` opening Excel (no Excel in this sandbox), so that's the first manual check on Daniel's PC.
+
 ## Checkpoint 10 · 11 Dec 2026 · add-in built
 Daniel: "continue until the add-in is built".
 
