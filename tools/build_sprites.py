@@ -4,7 +4,7 @@
 
 Outputs per pet in sprites/<id>/:
   <id>.png         colour sheet, one row per state, one 32x32 cell per frame
-  <id>.layers.png  same layout, indexed: pixel value = layer index (for recolouring)
+  <id>.layers.png  same layout, indexed: layer index * 4 + tone (for recolouring)
   <id>.json        manifest: frames, durations, layers, default palette
 Plus docs/preview/cast-preview.png for review.
 """
@@ -24,7 +24,7 @@ LAVENDER, SKY, GRASS, INK, RED = "#FBF7FF", "#BFE3FF", "#7CC46B", "#2B1B1E", "#E
 
 
 def frames_for(pet):
-    return {s: [pet["draw"](s, f).text() for f in range(n)] for s, n in FRAMES.items()}
+    return {s: [pet["draw"](s, f) for f in range(n)] for s, n in FRAMES.items()}
 
 
 def build_pet(pid, pet):
@@ -34,7 +34,7 @@ def build_pet(pid, pet):
     cols = max(FRAMES.values())
     sheet = Image.new("RGBA", (cols * SIZE, len(FRAMES) * SIZE), (0, 0, 0, 0))
     mask = Image.new("P", sheet.size, 0)
-    mask.putpalette(sum(([i * 20 % 256] * 3 for i in range(len(LAYERS))), []))
+    mask.putpalette(sum(([i * 5 % 256] * 3 for i in range(256)), []))
     states = {}
     for r, (state, rows) in enumerate(fr.items()):
         for i, f in enumerate(rows):
@@ -48,6 +48,7 @@ def build_pet(pid, pet):
         "frameSize": SIZE, "groundRow": 29, "facing": "right",
         "sheet": f"{pid}.png", "layerSheet": f"{pid}.layers.png",
         "layers": list(LAYERS.values()),
+        "layerEncoding": "layerSheet pixel = layerIndex * 4 + (tone + 2); tones -2 deep, -1 shadow, 0 base, 1 light",
         "recolourable": ["coat", "patches", "chest"],
         "palette": {LAYERS[k]: v for k, v in pet["palette"].items()},
         "states": states,

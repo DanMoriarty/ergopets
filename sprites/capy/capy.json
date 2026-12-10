@@ -20,16 +20,17 @@
     "cheek",
     "fx"
   ],
+  "layerEncoding": "layerSheet pixel = layerIndex * 4 + (tone + 2); tones -2 deep, -1 shadow, 0 base, 1 light",
   "recolourable": [
     "coat",
     "patches",
     "chest"
   ],
   "palette": {
-    "coat": "#A9744A",
+    "coat": "#B07A4C",
     "patches": "#7A5032",
-    "chest": "#C8956A",
-    "nose": "#4A2E22"
+    "chest": "#CFA176",
+    "nose": "#3A2A2E"
   },
   "states": {
     "idle": {

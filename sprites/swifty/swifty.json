@@ -1,6 +1,6 @@
 {
   "id": "swifty",
-  "name": "Swifty",
+  "name": "Swifty Rick",
   "animal": "swift",
   "frameSize": 32,
   "groundRow": 29,
@@ -20,6 +20,7 @@
     "cheek",
     "fx"
   ],
+  "layerEncoding": "layerSheet pixel = layerIndex * 4 + (tone + 2); tones -2 deep, -1 shadow, 0 base, 1 light",
   "recolourable": [
     "coat",
     "patches",
@@ -27,7 +28,7 @@
   ],
   "palette": {
     "coat": "#E2342D",
-    "patches": "#A8201C",
+    "patches": "#8F1D1A",
     "chest": "#FFF5EE",
     "beak": "#FFC83D"
   },

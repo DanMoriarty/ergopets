@@ -2,6 +2,12 @@
 
 Newest first. "Daniel" = founder decision; "Agent" = reversible engineering call made by the build agent.
 
+## 2026-12-11 · Swift renamed "Swifty Rick" (Daniel)
+The pet id stays `swifty`; the display name is "Swifty Rick".
+
+## 2026-12-11 · Sprite art v2: shaded pixel art (Agent, after Daniel's feedback)
+Daniel found v1 too basic ("like a child drew them"; Capy "looks like a potato"). v2 adds: per-part volume shading lit from the top left; a 4-tone ramp per layer (deep, shadow, base, light) with hue-shifted shadows and lights; darker far-side legs and wings; inner contour lines where parts overlap; and real anatomy (capybara: long blunt head, high-set eyes, high rump; swift: cigar body, scythe wings, forked tail, tiny beak). Recolouring still needs only one base colour per layer, because the ramps are derived from it.
+
 ## 2026-12-10 · Free and premium editions: open core plus a plug-in pack (Agent)
 Daniel wants the free edition as a public MIT repo and paid extras from a private repo, and left the architecture to the agent.
 

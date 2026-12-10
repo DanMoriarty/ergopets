@@ -7,7 +7,7 @@ Little companions for big spreadsheets. Free, open-source pixel pets that live i
 ## Meet the cast
 | Pet | Animal |
 |---|---|
-| Swifty | red swift (the Ergoswift mascot) |
+| Swifty Rick | red swift (the Ergoswift mascot) |
 | Miso | cat |
 | Biscuit | dog |
 | Capy | capybara |
