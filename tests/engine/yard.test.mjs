@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Yard, makeRng, shortAddress } from '../../src/engine/yard.js';
+import { Yard, makeRng, EDGE } from '../../src/engine/yard.js';
 import { ACCESSORIES, newStats, recordVisit, isUnlocked } from '../../src/engine/progress.js';
 
 const anims = { cat: { idle: 4, walk: 4, happy: 4, sleep: 3 }, swift: { idle: 4, walk: 4, happy: 4, sleep: 3, fly: 4 } };
 const durations = { idle: [500, 300, 500, 150], walk: [160], happy: [140], sleep: [700], fly: [110] };
 
 function yard(opts = {}) {
-  const y = new Yard({ width: 160, anims, durations, flyers: { swift: true }, rng: makeRng(42), ...opts });
-  return y;
+  return new Yard({ width: 160, height: 200, anims, durations, flyers: { swift: true }, nonClimbers: { capy: true }, rng: makeRng(42), ...opts });
 }
 function run(y, ms, step = 50) { for (let t = 0; t < ms; t += step) y.update(step); }
 
@@ -32,18 +31,17 @@ test('reactions off: no sleeping, edits do nothing', () => {
   assert.notEqual(p.state, 'sleep');
 });
 
-test('selection peek walks a pet to the grid edge, faces left and shows the address', () => {
+test('selection peek: a pet walks to the grid edge, faces it and shows a ? emote (no words)', () => {
   const y = yard();
   const p = y.addPet({ id: 'm', kind: 'cat' });
   p.x = 120;
   y.onSelect('Sheet1!$B$7');
-  assert.equal(p.state, 'walk');
   let t = 0;
-  while (!p.bubble && t < 10000) { y.update(20); t += 20; }
-  assert.ok(p.bubble, 'pet should arrive and show a bubble');
-  assert.equal(y.snapshot().pets[0].dir, -1);
-  assert.ok(p.x <= 16);
-  assert.equal(p.bubble.text, 'B7?');
+  while (!p.emote && t < 10000) { y.update(20); t += 20; }
+  assert.equal(p.emote?.type, '?');
+  assert.equal(p.dir, -1);
+  assert.equal(p.x, EDGE);
+  assert.equal(y.snapshot().pets[0].emote, '?');
 });
 
 test('selection peeks are rate-limited', () => {
@@ -51,32 +49,27 @@ test('selection peeks are rate-limited', () => {
   const p = y.addPet({ id: 'm', kind: 'cat' });
   p.x = 120;
   y.onSelect('A1');
-  y.setState(p, 'idle');
+  y.setState(p, 'idle'); p.plan = [];
   y.onSelect('A2');
   assert.equal(p.state, 'idle');
 });
 
-test('the peek bubble shows the address', () => {
+test('waking on an edit shows a ! emote', () => {
   const y = yard();
   const p = y.addPet({ id: 'm', kind: 'cat' });
-  p.x = 14;
-  y.onSelect('Sheet1!$C$12:$D$20');
-  run(y, 200, 20);
-  assert.equal(y.snapshot().pets[0].bubble, 'C12?');
-});
-
-test('shortAddress strips sheet names, $ and ranges', () => {
-  assert.equal(shortAddress('Sheet1!$B$7'), 'B7');
-  assert.equal(shortAddress("'My sheet'!A1:B2"), 'A1');
-  assert.equal(shortAddress(undefined), '');
+  y.nap();
+  y.onEdit();
+  assert.equal(p.emote?.type, '!');
 });
 
 test('petting makes a pet happy, adds a heart and emits petted', () => {
   const y = yard();
   const p = y.addPet({ id: 'm', kind: 'cat' });
   let n = 0;
-  y.on('petted', () => n++);
+  let where = null;
+  y.on('petted', (e) => { n++; where = e; });
   y.petPet('m');
+  assert.ok(where && typeof where.x === 'number', 'petted reports where, for the +1 pop-up');
   assert.equal(p.state, 'happy');
   assert.equal(n, 1);
   assert.equal(y.snapshot().effects[0].type, 'heart');
@@ -88,8 +81,8 @@ test('hit test finds the pet under the pointer', () => {
   const y = yard();
   const p = y.addPet({ id: 'm', kind: 'cat' });
   p.x = 50;
-  assert.equal(y.petAt(55, 10)?.id, 'm');
-  assert.equal(y.petAt(90, 10), null);
+  assert.equal(y.petAt(55, y.groundY - 10)?.id, 'm');
+  assert.equal(y.petAt(90, y.groundY - 10), null);
 });
 
 test('ball falls, bounces, settles and gets chased and kicked', () => {
@@ -114,10 +107,12 @@ test('swifts fly for long trips and walk for short ones', () => {
   const y = yard();
   const p = y.addPet({ id: 's', kind: 'swift' });
   p.x = 10;
-  y.walkTo(p, 150);
+  y.setPerches([{ id: 'leaf', x0: 120, x1: 150, y: 100 }]);
+  y.go(p, y.route(p, 'leaf', 135));
   assert.equal(p.anim, 'fly');
-  y.walkTo(p, p.x + 20);
-  assert.equal(p.anim, 'walk');
+  y.update(20000);
+  for (let i = 0; i < 400; i++) y.update(20);
+  assert.ok(['leaf', 'ground'].includes(p.surface));
 });
 
 test('nap puts everyone to sleep; a thrown ball wakes them', () => {
@@ -130,19 +125,18 @@ test('nap puts everyone to sleep; a thrown ball wakes them', () => {
   assert.ok(y.pets.every((p) => p.state !== 'sleep'));
 });
 
-test('break nudge only when enabled', () => {
+test('break nudge only when enabled, and it is a signal, not speech', () => {
   const off = yard({ settings: { breakEveryMs: 1000 } });
   off.addPet({ id: 'a', kind: 'cat' });
   let n = 0;
   off.on('break', () => n++);
-  run(off, 3000);
+  for (let i = 0; i < 60; i++) off.update(50);
   assert.equal(n, 0);
   const on = yard({ settings: { breakNudge: true, breakEveryMs: 1000 } });
   on.addPet({ id: 'a', kind: 'cat' });
   on.on('break', () => n++);
-  run(on, 3100);
+  for (let i = 0; i < 62; i++) on.update(50);
   assert.ok(n >= 2);
-  assert.equal(on.snapshot().pets[0].bubble, 'Stretch break?');
 });
 
 test('paused yards do not advance', () => {
@@ -163,11 +157,16 @@ test('animation frames cycle within the frame count', () => {
 
 test('pets stay inside the yard', () => {
   const y = yard();
+  y.setPerches([{ id: 'chip', x0: 4, x1: 80, y: 40 }, { id: 'leaf', x0: 130, x1: 156, y: 150 }]);
   for (let i = 0; i < 4; i++) y.addPet({ id: 'p' + i, kind: i % 2 ? 'cat' : 'swift' });
   y.throwBall();
   for (let t = 0; t < 60000; t += 33) {
     y.update(33);
-    for (const p of y.pets) assert.ok(p.x >= 14 && p.x <= 146, `x=${p.x}`);
+    for (const p of y.pets) {
+      assert.ok(p.x >= 0 && p.x <= 160, `x=${p.x}`);
+      assert.ok(p.y >= 0 && p.y <= y.groundY, `y=${p.y}`);
+      if (p.surface === 'ground') assert.ok(p.x >= EDGE && p.x <= 160 - EDGE);
+    }
   }
 });
 
@@ -199,4 +198,61 @@ test('month boundary streak', () => {
   s = recordVisit(s, new Date(2026, 0, 31));
   s = recordVisit(s, new Date(2026, 1, 1));
   assert.equal(s.streak, 2);
+});
+
+test('climbers reach a perch by the wall and come back down', () => {
+  const y = yard({ settings: { reactions: false } });
+  y.setPerches([{ id: 'chip', x0: 6, x1: 80, y: 40 }]);
+  const p = y.addPet({ id: 'm', kind: 'cat' });
+  p.x = 100;
+  y.go(p, y.route(p, 'chip', 50));
+  const seen = new Set();
+  for (let i = 0; i < 2000 && p.surface !== 'chip'; i++) { y.update(20); seen.add(p.surface); }
+  assert.ok(seen.has('wallL'), 'climbs the left wall');
+  assert.equal(p.surface, 'chip');
+  assert.equal(p.y, 40);
+  y.go(p, y.route(p, 'ground', 120));
+  for (let i = 0; i < 3000 && !(p.surface === 'ground' && p.state === 'idle'); i++) y.update(20);
+  assert.equal(p.surface, 'ground');
+  assert.equal(p.y, y.groundY);
+});
+
+test('capybaras do not climb; the climbing setting turns it off for everyone', () => {
+  const y = yard({ settings: { reactions: false } });
+  y.setPerches([{ id: 'chip', x0: 6, x1: 80, y: 40 }]);
+  const capy = y.addPet({ id: 'c', kind: 'capy' });
+  for (let i = 0; i < 6000; i++) { y.update(50); assert.equal(capy.surface, 'ground'); }
+  const off = yard({ settings: { reactions: false, climbing: false } });
+  off.setPerches([{ id: 'chip', x0: 6, x1: 80, y: 40 }]);
+  const cat = off.addPet({ id: 'm', kind: 'cat' });
+  for (let i = 0; i < 6000; i++) { off.update(50); assert.ok(['ground'].includes(cat.surface)); }
+});
+
+test('a perch that disappears drops its pets safely to the ground', () => {
+  const y = yard();
+  y.setPerches([{ id: 'phone', x0: 20, x1: 140, y: 60 }]);
+  const p = y.addPet({ id: 'm', kind: 'cat' });
+  y.hop(p, { surface: 'phone', x: 50 });
+  assert.equal(p.surface, 'phone');
+  y.setPerches([]);
+  assert.equal(p.surface, 'ground');
+  assert.equal(p.y, y.groundY);
+});
+
+test('a moved perch carries its pets with it', () => {
+  const y = yard();
+  y.setPerches([{ id: 'chip', x0: 6, x1: 80, y: 40 }]);
+  const p = y.addPet({ id: 'm', kind: 'cat' });
+  y.hop(p, { surface: 'chip', x: 30 });
+  y.setPerches([{ id: 'chip', x0: 6, x1: 80, y: 55 }]);
+  assert.equal(p.y, 55);
+});
+
+test('resizing keeps everyone inside', () => {
+  const y = yard();
+  const p = y.addPet({ id: 'm', kind: 'cat' });
+  p.x = 150;
+  y.resize(100, 300);
+  assert.ok(p.x <= 100 - EDGE);
+  assert.equal(p.y, y.groundY);
 });

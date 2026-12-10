@@ -17,7 +17,10 @@
   window.Office = {
     HostType: { Excel: 'Excel' },
     onReady: () => Promise.resolve({ host, platform: 'PC' }),
-    context: { requirements: { isSetSupported: (n, v) => window.__MOCK_SUPPORTED__ ?? true } },
+    context: {
+      requirements: { isSetSupported: (n, v) => window.__MOCK_SUPPORTED__ ?? true },
+      officeTheme: window.__MOCK_THEME__ ? { bodyBackgroundColor: window.__MOCK_THEME__ } : undefined,
+    },
   };
   window.Excel = { run: async (cb) => cb(context) };
   const eventArgs = (name, fields) => watch(name, fields);

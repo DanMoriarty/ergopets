@@ -1,9 +1,14 @@
 // ErgoPets engine: renderer-agnostic and Office-agnostic.
-// Units: sprite pixels (1 = one pixel of a 32x32 frame) and milliseconds.
-// The engine only ever receives *signals* (an edit happened, a cell address
-// was selected). It never sees cell values.
+// World units are sprite pixels, y grows downward, and times are milliseconds.
+// The engine only receives *signals* (an edit happened, the selection moved).
+// It never sees cell values. Pets never speak: they show emotes.
+//
+// Surfaces a pet can be on: 'ground', 'wallL', 'wallR', 'air' (flying) or a
+// perch id. Perches are platforms the pane reports (the date chip, the leaf button).
 
 export const FRAME = 32;
+export const EDGE = 14;          // keeps a pet's whole frame inside the yard
+export const GROUND_OFFSET = 20; // feet line above the bottom of the yard
 
 export function makeRng(seed = 1) {
   let s = seed >>> 0 || 1;
@@ -16,38 +21,34 @@ export function makeRng(seed = 1) {
 }
 
 export const DEFAULT_SETTINGS = {
-  reactions: true,        // sleep/wake and selection peeks
-  sleepAfterMs: 120000,   // idle time before pets nap
-  breakNudge: false,      // optional stretch reminder
+  reactions: true,        // nap when idle, wake on edits, peek at selections
+  sleepAfterMs: 120000,
+  breakNudge: false,
   breakEveryMs: 50 * 60000,
+  climbing: true,         // pets explore the walls and perches
 };
 
-const GRAVITY = 260;      // px/s^2
+const GRAVITY = 260;
 const HAPPY_MS = 1300;
 const PEEK_MS = 2600;
 const PEEK_COOLDOWN_MS = 15000;
-const EDGE = 14; // pets keep their whole 32-px frame inside the yard
+const CLIMB_FACTOR = 0.6;
+const FLY_FACTOR = 1.8;
+const FIXED = new Set(['ground', 'wallL', 'wallR', 'air']);
 
 export class Yard {
-  /**
-   * @param {object} opts
-   * @param {number} opts.width   yard width in sprite pixels
-   * @param {object} opts.anims   { [kind]: { [state]: frameCount } }
-   * @param {object} opts.durations { [state]: number[] } frame durations (ms)
-   * @param {object} [opts.speeds] { [kind]: px/s }
-   * @param {object} [opts.flyers] { [kind]: true }
-   * @param {function} [opts.rng]
-   * @param {object} [opts.settings]
-   */
-  constructor({ width, anims, durations, speeds = {}, flyers = {}, rng = makeRng(7), settings = {} }) {
+  constructor({ width, height = 200, anims, durations, speeds = {}, flyers = {}, nonClimbers = {}, rng = makeRng(7), settings = {} }) {
     this.width = width;
+    this.height = height;
     this.anims = anims;
     this.durations = durations;
     this.speeds = speeds;
     this.flyers = flyers;
+    this.nonClimbers = nonClimbers;
     this.rng = rng;
     this.settings = { ...DEFAULT_SETTINGS, ...settings };
     this.pets = [];
+    this.perches = [];
     this.ball = null;
     this.effects = [];
     this.now = 0;
@@ -58,15 +59,18 @@ export class Yard {
     this.listeners = {};
   }
 
+  get groundY() { return this.height - GROUND_OFFSET; }
+
   on(evt, fn) { (this.listeners[evt] ||= []).push(fn); }
   emit(evt, data) { (this.listeners[evt] || []).forEach((fn) => fn(data)); }
 
   addPet({ id, kind, name }) {
-    const x = EDGE + this.rng() * Math.max(1, this.width - 2 * EDGE);
     const pet = {
-      id, kind, name, x, dir: this.rng() < 0.5 ? 1 : -1,
-      state: 'idle', anim: 'idle', frame: 0, frameT: 0, stateT: 0,
-      target: null, next: 1500 + this.rng() * 3000, bubble: null, after: null,
+      id, kind, name,
+      x: EDGE + this.rng() * Math.max(1, this.width - 2 * EDGE), y: this.groundY,
+      surface: 'ground', dir: this.rng() < 0.5 ? 1 : -1,
+      state: 'idle', anim: 'idle', frame: 0, frameT: 0,
+      plan: [], until: null, next: 1500 + this.rng() * 3000, emote: null,
     };
     this.pets.push(pet);
     return pet;
@@ -74,39 +78,64 @@ export class Yard {
 
   removePet(id) { this.pets = this.pets.filter((p) => p.id !== id); }
   pet(id) { return this.pets.find((p) => p.id === id); }
-  resize(width) {
+  perch(id) { return this.perches.find((q) => q.id === id); }
+
+  resize(width, height = this.height) {
     this.width = width;
-    for (const p of this.pets) p.x = clamp(p.x, EDGE, width - EDGE);
+    this.height = height;
+    for (const p of this.pets) {
+      if (p.surface === 'ground') { p.y = this.groundY; p.x = clamp(p.x, EDGE, width - EDGE); }
+      if (p.surface === 'wallR') p.x = width;
+      if (p.surface === 'wallL' || p.surface === 'wallR') p.y = clamp(p.y, 20, this.groundY);
+      if (p.surface === 'air') p.x = clamp(p.x, 0, width);
+      if (p.plan.length && p.surface === 'ground') { p.plan = []; this.setState(p, 'idle'); }
+    }
+  }
+
+  /** Platforms from the pane: [{ id, x0, x1, y }] in world coordinates. */
+  setPerches(list) {
+    this.perches = list.filter((q) => q.x1 - q.x0 >= 10 && q.y > 20 && q.y < this.groundY - 20);
+    for (const p of this.pets) {
+      const onLost = !FIXED.has(p.surface) && !this.perch(p.surface);
+      const planLost = p.plan.some((s) => s.surface && !FIXED.has(s.surface) && !this.perch(s.surface));
+      if (onLost || planLost) this.drop(p);
+      else if (!FIXED.has(p.surface)) p.y = this.perch(p.surface).y;
+    }
+  }
+
+  /** The pet loses its footing or its way: it lands safely on the ground. */
+  drop(p) {
+    p.surface = 'ground';
+    p.y = this.groundY;
+    p.x = clamp(p.x, EDGE, this.width - EDGE);
+    p.plan = [];
+    this.setState(p, 'happy', { ms: 700 });
   }
 
   // ---------------------------------------------------------------- signals
-  activity() {
-    this.lastActivity = this.now;
-  }
+  activity() { this.lastActivity = this.now; }
 
-  /** A worksheet edit happened somewhere. No values are passed in. */
+  /** A worksheet edit happened. No values are passed in. */
   onEdit() {
     this.activity();
     if (!this.settings.reactions) return;
-    for (const p of this.pets) if (p.state === 'sleep') this.setState(p, 'happy', { ms: HAPPY_MS });
+    for (const p of this.pets) {
+      if (p.state === 'sleep') {
+        this.setState(p, 'happy', { ms: HAPPY_MS });
+        this.emote(p, '!', 1200);
+      }
+    }
   }
 
-  /** The selection moved. `address` is only shown in a bubble, e.g. "B7". */
-  onSelect(address) {
+  /** The selection moved. Pets don't talk, so the address isn't needed. */
+  onSelect() {
     this.activity();
-    if (!this.settings.reactions) return;
-    if (this.now - this.lastPeek < PEEK_COOLDOWN_MS) return;
-    const awake = this.pets.filter((p) => p.state === 'idle' || p.state === 'walk');
+    if (!this.settings.reactions || this.now - this.lastPeek < PEEK_COOLDOWN_MS) return;
+    const awake = this.pets.filter((p) => p.surface === 'ground' && (p.state === 'idle' || p.state === 'walk'));
     if (!awake.length) return;
     this.lastPeek = this.now;
     const p = awake[Math.floor(this.rng() * awake.length)];
-    const label = shortAddress(address);
-    this.walkTo(p, 0, () => {
-      p.dir = -1; // the grid is to the left of the pane
-      this.setState(p, 'idle');
-      p.bubble = { text: label ? `${label}?` : '?', until: this.now + PEEK_MS };
-      p.next = PEEK_MS;
-    });
+    this.go(p, [{ type: 'walk', x: EDGE, surface: 'ground' }, { type: 'face', dir: -1 }, { type: 'emote', emote: '?', ms: PEEK_MS }]);
   }
 
   // ---------------------------------------------------------------- actions
@@ -114,74 +143,156 @@ export class Yard {
     const p = this.pet(id);
     if (!p) return;
     this.activity();
+    p.plan = [];
+    if (p.surface === 'air') this.drop(p);
     this.setState(p, 'happy', { ms: HAPPY_MS });
-    this.effects.push({ type: 'heart', x: p.x, y: 0, born: this.now, ttl: 1200 });
-    this.emit('petted', { id });
+    const [cx, cy] = this.centre(p);
+    this.effects.push({ type: 'heart', x: cx, y: cy - 18, born: this.now, ttl: 1200 });
+    this.emit('petted', { id, x: cx, y: cy });
   }
 
   treat() {
     this.activity();
     for (const p of this.pets) {
+      p.plan = [];
+      if (p.surface === 'air') this.drop(p);
       this.setState(p, 'happy', { ms: HAPPY_MS });
-      this.effects.push({ type: 'treat', x: p.x + 8 * p.dir, y: 0, born: this.now, ttl: 1000 });
+      const [cx, cy] = this.centre(p);
+      this.effects.push({ type: 'treat', x: cx + 8 * (p.dir || 1), y: cy + 10, born: this.now, ttl: 1000 });
     }
     this.emit('treat', {});
   }
 
   nap() {
-    for (const p of this.pets) this.setState(p, 'sleep');
+    for (const p of this.pets) {
+      if (p.surface === 'air' || p.surface === 'wallL' || p.surface === 'wallR') this.drop(p);
+      p.plan = [];
+      this.setState(p, 'sleep');
+    }
   }
 
   throwBall() {
     this.activity();
     const fromLeft = this.rng() < 0.5;
     this.ball = {
-      x: fromLeft ? 6 : this.width - 6,
-      y: 30, // height above ground
-      vx: (fromLeft ? 1 : -1) * (50 + this.rng() * 40),
-      vy: 90 + this.rng() * 40,
-      born: this.now,
+      x: fromLeft ? 6 : this.width - 6, y: 30,
+      vx: (fromLeft ? 1 : -1) * (50 + this.rng() * 40), vy: 90 + this.rng() * 40, born: this.now,
     };
     for (const p of this.pets) if (p.state === 'sleep') this.setState(p, 'idle');
   }
 
-  /** Hit test in yard coordinates (x from left, yUp from the ground). */
-  petAt(x, yUp) {
+  /** Hit test in world coordinates (y from the top). */
+  petAt(x, y) {
     for (let i = this.pets.length - 1; i >= 0; i--) {
       const p = this.pets[i];
-      if (Math.abs(x - p.x) <= 13 && yUp >= 0 && yUp <= 24) return p;
+      const [cx, cy] = this.centre(p);
+      if (Math.abs(x - cx) <= 13 && Math.abs(y - cy) <= 13) return p;
     }
     return null;
   }
 
-  // ---------------------------------------------------------------- core
+  /** Centre of a pet's body, for hit tests and effects. */
+  centre(p) {
+    if (p.surface === 'wallL') return [13, p.y];
+    if (p.surface === 'wallR') return [this.width - 13, p.y];
+    return [p.x, p.y - 12];
+  }
+
+  // ---------------------------------------------------------------- planning
+  emote(p, type, ms) { p.emote = { type, until: this.now + ms }; }
+
   setState(p, state, { ms } = {}) {
     p.state = state;
-    p.stateT = 0;
     p.frame = 0;
     p.frameT = 0;
     p.until = ms ? this.now + ms : null;
-    p.anim = state === 'walk' ? this.moveAnim(p) : state;
-    if (state !== 'walk') { p.target = null; p.after = null; }
+    p.anim = state;
     if (state === 'idle') p.next = 2000 + this.rng() * 5000;
   }
 
-  moveAnim(p) {
-    if (!this.flyers[p.kind]) return 'walk';
-    const far = p.target != null && Math.abs(p.target - p.x) > 50;
-    return far ? 'fly' : 'walk';
+  go(p, steps) {
+    p.plan = steps.slice();
+    this.startStep(p);
   }
 
-  walkTo(p, x, after) {
-    p.target = clamp(x, EDGE, this.width - EDGE);
-    p.after = after || null;
-    p.dir = p.target >= p.x ? 1 : -1;
-    p.state = 'walk';
-    p.stateT = 0;
-    p.until = null;
-    p.anim = this.moveAnim(p);
+  canClimb(p) { return this.settings.climbing && !this.nonClimbers[p.kind]; }
+
+  sideOf(q) { return q.x0 < this.width - q.x1 ? 'wallL' : 'wallR'; }
+
+  /** Steps that take a pet from where it is to (surface, x). */
+  route(p, surface, x) {
+    if (p.surface === surface) return [{ type: 'walk', x, surface }];
+    if (this.flyers[p.kind]) {
+      const y = surface === 'ground' ? this.groundY : this.perch(surface).y;
+      return [{ type: 'fly', x, y, surface }];
+    }
+    const steps = [];
+    if (p.surface !== 'ground') {
+      const q = this.perch(p.surface);
+      const wall = q ? this.sideOf(q) : p.surface;
+      if (q) steps.push({ type: 'walk', x: wall === 'wallL' ? q.x0 : q.x1, surface: p.surface }, { type: 'hop', surface: wall });
+      steps.push({ type: 'climb', y: this.groundY, surface: wall }, { type: 'hop', surface: 'ground' });
+    }
+    if (surface === 'ground') return [...steps, { type: 'walk', x, surface: 'ground' }];
+    const q = this.perch(surface);
+    const wall = this.sideOf(q);
+    steps.push(
+      { type: 'walk', x: wall === 'wallL' ? EDGE : this.width - EDGE, surface: 'ground' },
+      { type: 'hop', surface: wall },
+      { type: 'climb', y: q.y, surface: wall },
+      { type: 'hop', surface, x: wall === 'wallL' ? q.x0 + 4 : q.x1 - 4 },
+      { type: 'walk', x, surface },
+    );
+    return steps;
   }
 
+  startStep(p) {
+    const s = p.plan[0];
+    if (!s) { this.setState(p, 'idle'); return; }
+    switch (s.type) {
+      case 'walk': p.state = 'walk'; p.anim = 'walk'; p.until = null; break;
+      case 'climb': p.state = 'climb'; p.anim = 'walk'; p.until = null; break;
+      case 'fly': p.state = 'fly'; p.anim = 'fly'; p.surface = 'air'; p.until = null; break;
+      case 'hop': this.hop(p, s); this.nextStep(p); break;
+      case 'face': p.dir = s.dir; this.nextStep(p); break;
+      case 'emote':
+        p.plan = [];
+        this.setState(p, 'idle');
+        this.emote(p, s.emote, s.ms);
+        p.next = s.ms;
+        break;
+      default: this.nextStep(p);
+    }
+  }
+
+  nextStep(p) { p.plan.shift(); this.startStep(p); }
+
+  hop(p, s) {
+    p.surface = s.surface;
+    if (s.surface === 'wallL') p.x = 0;
+    else if (s.surface === 'wallR') p.x = this.width;
+    else if (s.surface === 'ground') { p.y = this.groundY; p.x = p.x < this.width / 2 ? EDGE : this.width - EDGE; }
+    else { const q = this.perch(s.surface); p.y = q.y; p.x = s.x ?? p.x; }
+  }
+
+  wander(p) {
+    const r = this.rng();
+    const roam = (q) => q.x0 + 6 + this.rng() * Math.max(1, q.x1 - q.x0 - 12);
+    if (p.surface === 'ground' && this.perches.length && (this.canClimb(p) || this.flyers[p.kind]) && r < 0.25) {
+      const q = this.perches[Math.floor(this.rng() * this.perches.length)];
+      this.go(p, this.route(p, q.id, roam(q)));
+    } else if (p.surface !== 'ground' && r < 0.5) {
+      this.go(p, this.route(p, 'ground', EDGE + this.rng() * (this.width - 2 * EDGE)));
+    } else if (p.surface === 'ground') {
+      this.go(p, [{ type: 'walk', x: EDGE + this.rng() * (this.width - 2 * EDGE), surface: 'ground' }]);
+    } else {
+      const q = this.perch(p.surface);
+      if (q) this.go(p, [{ type: 'walk', x: roam(q), surface: p.surface }]);
+      else this.drop(p);
+    }
+  }
+
+  // ---------------------------------------------------------------- update
   update(dt) {
     if (this.paused) return;
     this.now += dt;
@@ -191,56 +302,65 @@ export class Yard {
     this.effects = this.effects.filter((e) => this.now - e.born < e.ttl);
     if (this.settings.breakNudge && this.now - this.lastBreak >= this.settings.breakEveryMs) {
       this.lastBreak = this.now;
-      const p = this.pets[0];
-      if (p) {
-        this.setState(p, 'happy', { ms: 2500 });
-        p.bubble = { text: 'Stretch break?', until: this.now + 6000 };
-        this.emit('break', {});
-      }
+      for (const p of this.pets) if (p.state !== 'sleep' && !p.plan.length) this.setState(p, 'happy', { ms: 2500 });
+      this.emit('break', {});
     }
   }
 
   updatePet(p, dt, s) {
-    p.stateT += dt;
-    // animate
-    const count = this.anims[p.kind]?.[p.anim] || 1;
+    const anims = this.anims[p.kind] || {};
+    const count = anims[p.anim] || anims.walk || 1;
     const durs = this.durations[p.anim] || [200];
     p.frameT += dt;
     while (p.frameT >= durs[p.frame % durs.length]) {
       p.frameT -= durs[p.frame % durs.length];
       p.frame = (p.frame + 1) % count;
     }
-    if (p.bubble && this.now >= p.bubble.until) p.bubble = null;
+    if (p.emote && this.now >= p.emote.until) p.emote = null;
 
-    // ball chase overrides wandering for awake pets
-    if (this.ball && p.state !== 'sleep' && p.state !== 'happy') {
+    // ground pets chase the ball
+    if (this.ball && p.surface === 'ground' && (p.state === 'idle' || p.state === 'walk')) {
       const reach = clamp(this.ball.x, EDGE, this.width - EDGE);
       if (Math.abs(reach - p.x) > 5) {
-        if (p.state !== 'walk') this.walkTo(p, this.ball.x, null);
-        p.target = clamp(this.ball.x, EDGE, this.width - EDGE);
-        p.dir = p.target >= p.x ? 1 : -1;
+        p.plan = [{ type: 'walk', x: reach, surface: 'ground' }];
+        p.state = 'walk';
+        p.anim = 'walk';
       } else if (this.ball.y < 4 && Math.abs(this.ball.x - p.x) <= 16) {
-        // reached the ball: kick it and celebrate
-        this.ball.vx = p.dir * (60 + this.rng() * 40);
+        this.ball.vx = (p.dir || 1) * (60 + this.rng() * 40);
         this.ball.vy = 80 + this.rng() * 40;
+        p.plan = [];
         this.setState(p, 'happy', { ms: 900 });
         this.emit('kick', { id: p.id });
       }
     }
 
+    const speed = this.speeds[p.kind] || 22;
+    const step = p.plan[0];
     switch (p.state) {
       case 'walk': {
-        const speed = (this.speeds[p.kind] || 22) * (p.anim === 'fly' ? 1.8 : 1);
-        const dx = p.target - p.x;
-        const step = speed * s;
-        if (Math.abs(dx) <= step) {
-          p.x = p.target;
-          const after = p.after;
-          if (after) { p.after = null; after(); } else this.setState(p, 'idle');
-        } else {
-          p.x += Math.sign(dx) * step;
-          p.dir = Math.sign(dx);
-          p.anim = this.moveAnim(p);
+        if (!step) { this.setState(p, 'idle'); break; }
+        const dx = step.x - p.x;
+        const d = speed * s;
+        if (Math.abs(dx) <= d) { p.x = step.x; this.nextStep(p); } else { p.x += Math.sign(dx) * d; p.dir = Math.sign(dx); }
+        break;
+      }
+      case 'climb': {
+        if (!step) { this.drop(p); break; }
+        const dy = step.y - p.y;
+        const d = speed * CLIMB_FACTOR * s;
+        if (Math.abs(dy) <= d) { p.y = step.y; this.nextStep(p); } else { p.y += Math.sign(dy) * d; p.dir = Math.sign(dy); }
+        break;
+      }
+      case 'fly': {
+        if (!step) { this.drop(p); break; }
+        const dx = step.x - p.x;
+        const dy = step.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        const d = speed * FLY_FACTOR * s;
+        if (dist <= d) { p.x = step.x; p.y = step.y; p.surface = step.surface; this.nextStep(p); } else {
+          p.x += (dx / dist) * d;
+          p.y += (dy / dist) * d;
+          if (Math.abs(dx) > 0.5) p.dir = Math.sign(dx);
         }
         break;
       }
@@ -249,12 +369,8 @@ export class Yard {
         break;
       case 'idle':
         p.next -= dt;
-        if (this.settings.reactions && this.now - this.lastActivity >= this.settings.sleepAfterMs && !this.ball) {
-          this.setState(p, 'sleep');
-        } else if (p.next <= 0) {
-          const t = EDGE + this.rng() * (this.width - 2 * EDGE);
-          this.walkTo(p, t, null);
-        }
+        if (this.settings.reactions && this.now - this.lastActivity >= this.settings.sleepAfterMs && !this.ball) this.setState(p, 'sleep');
+        else if (p.next <= 0) this.wander(p);
         break;
       default:
         break;
@@ -274,28 +390,20 @@ export class Yard {
     }
     if (b.x < 3) { b.x = 3; b.vx = Math.abs(b.vx) * 0.7; }
     if (b.x > this.width - 3) { b.x = this.width - 3; b.vx = -Math.abs(b.vx) * 0.7; }
-    if (b.y === 0) b.vx *= Math.pow(0.35, s); // rolling friction
-    // the ball is put away after 25 s of play
+    if (b.y === 0) b.vx *= Math.pow(0.35, s);
     if (this.now - b.born > 25000) this.ball = null;
   }
 
-  /** Plain snapshot for renderers and tests. */
   snapshot() {
     return {
       pets: this.pets.map((p) => ({
-        id: p.id, kind: p.kind, name: p.name, x: p.x, dir: p.dir,
-        state: p.state, anim: p.anim, frame: p.frame, bubble: p.bubble?.text || null,
+        id: p.id, kind: p.kind, name: p.name, x: p.x, y: p.y, surface: p.surface, dir: p.dir,
+        state: p.state, anim: p.anim, frame: p.frame, emote: p.emote?.type || null,
       })),
       ball: this.ball ? { x: this.ball.x, y: this.ball.y } : null,
       effects: this.effects.map((e) => ({ ...e, age: this.now - e.born })),
     };
   }
-}
-
-export function shortAddress(address) {
-  if (!address || typeof address !== 'string') return '';
-  const a = address.includes('!') ? address.split('!').pop() : address;
-  return a.replace(/\$/g, '').split(':')[0].slice(0, 8);
 }
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }

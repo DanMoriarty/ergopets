@@ -2,6 +2,12 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 13 · 11 Dec 2026 · pane v2
+- Daniel chose concept A (leaf button and chip), no talking, day/night by the clock, and loves climbing and interacting with the UI. Details are in DECISIONS.
+- Built: scenery v2 (`tools/backgrounds.py` → `src/assets/scene-day.png` / `scene-night.png`); engine v2 (walls, perches, emotes, flyers, non-climbers); pane v2 (full-pane yard, chip, leaf, PetPhone apps, themes, pixel size).
+- **Tested (run 11 Dec):** `npm test` 26 pass; `npm run test:e2e` 21 pass. Screenshots checked: `docs/preview/pane-day.png`, `pane-phone.png`, `pane-night.png`, `pane-night-phone.png`, `pane-climb.png`, `pane-wardrobe.png`.
+- **Next for Daniel:** `npm stop`, `git pull`, `npm start` (the manifest changed earlier today), then the real-Excel checks.
+
 ## Checkpoint 12 · 11 Dec 2026 · first real-Excel run
 - Daniel ran `npm start` on his PC: the pane loads in Excel, but it showed "Couldn't connect to Excel events". Cause: the manifest asked for `ReadDocument`; Excel's JS API needs `ReadWriteDocument`. Fixed. The pane now also shows the error code if registration ever fails.
 - Party hat is birthday-only (see DECISIONS); the wardrobe pet picker now re-renders.
