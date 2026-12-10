@@ -2,6 +2,11 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 3 · 11 Dec 2026
+- Daniel rejected v2: shading made "bubbles and tumours", and side-only views aren't enough.
+- Root cause: pets built from geometric primitives with auto-shading per primitive, no agreed style target, agent self-approval, views never confirmed. Full review in the chat of 11 Dec.
+- **Paused** sprite work until Daniel picks the art route, the views and a style reference. The v1/v2 code stays as the pipeline (sheets, manifests, recolour), not as the art.
+
 ## Checkpoint 2 · 11 Dec 2026
 **Done**
 - Daniel's feedback on v1: too basic, and Capy looked like a potato. Swift renamed to Swifty Rick.
