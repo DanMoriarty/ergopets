@@ -2,6 +2,12 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 15 · 11 Dec 2026 · live weather
+- Deployed the MET Norway relay to Daniel's Cloudflare account (`ergopets-weather`, free tier) through the dashboard. Checked live: Sydney forecast returned (24.8 °C, "fair_day"), CORS open, 3-hour cache header, bad coordinates → 400, other paths → 404.
+- The pane now uses live weather (`provider: 'met-relay'`).
+- **Tested:** `npm test` 36 pass; `npm run test:e2e` 30 pass. The e2e tests use a stand-in relay and check that only the relay is called, coordinates come from the time zone, a reload is served from cache, and the yard copes with the weather switched off or the relay down.
+- **Next:** Daniel's go-ahead on the desktop companion setup (see FEASIBILITY).
+
 ## Checkpoint 14 · 11 Dec 2026 · weather, bowl, ground
 - Built: raised ground, food bowl (fill, ring, pets come and eat), weather (yard effects, chip icon, today's card, time-zone location, opt-in precise), MET relay code (not deployed), `docs/UNINSTALL.md`, `docs/FEASIBILITY.md` (footer pane, roaming).
 - **Tested (run 11 Dec):** `npm test` 36 pass (engine, build, weather). `npm run test:e2e` 28 pass, run twice; one flaky test made deterministic. Screenshots: `docs/preview/pane-weather-*.png`, `pane-bowl.png`.

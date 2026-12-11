@@ -1,4 +1,6 @@
-// ErgoPets weather relay (Cloudflare Worker). NOT DEPLOYED: needs Daniel's go-ahead.
+// ErgoPets weather relay (Cloudflare Worker).
+// Deployed 11 Dec 2026 to https://ergopets-weather.d-moriarty.workers.dev (Daniel's Cloudflare
+// account, free tier) via the dashboard editor, as an equivalent one-line version of this file.
 //
 // Why: MET Norway's API requires every request to identify the app in the
 // User-Agent header, which a pane running inside Excel cannot set. This relay

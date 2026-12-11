@@ -12,6 +12,9 @@ const MOCK = fs.readFileSync(path.join(HERE, 'office-mock.js'), 'utf8');
 const SHOTS = path.join(HERE, '..', '..', 'docs', 'preview');
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const DAY = { settings: { scene: 'day' } };
+const hour = (h, code, t) => ({ time: new Date(Date.now() + h * 3600e3).toISOString(),
+  data: { instant: { details: { air_temperature: t } }, next_1_hours: { summary: { symbol_code: code } }, next_6_hours: { details: { precipitation_amount: 2.4 } } } });
+const RELAY_RAIN = { properties: { timeseries: [hour(0, 'rain', 18), hour(1, 'rain', 19), hour(2, 'heavyrain', 17)] } };
 
 let server, browser, base;
 
@@ -22,7 +25,7 @@ test.before(async () => {
 });
 test.after(async () => { await browser?.close(); server?.close(); });
 
-async function open({ office = true, prelude = '', storage = DAY, width = 340, height = 640, query = '' } = {}) {
+async function open({ office = true, prelude = '', storage = DAY, width = 340, height = 640, query = '', relayReply = RELAY_RAIN } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
   const page = await ctx.newPage();
   const errors = [];
@@ -30,6 +33,8 @@ async function open({ office = true, prelude = '', storage = DAY, width = 340, h
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.route('https://fonts.googleapis.com/**', (r) => r.abort());
   await page.route('https://appsforoffice.microsoft.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: office ? `${prelude}\n${MOCK}` : '' }));
+  const relayCalls = [];
+  await page.route('https://ergopets-weather.d-moriarty.workers.dev/**', (r) => { relayCalls.push(r.request().url()); r.fulfill({ contentType: 'application/json', body: JSON.stringify(relayReply) }); });
   if (storage) {
     await page.addInitScript((s) => {
       if (!sessionStorage.getItem('seeded')) { localStorage.setItem('ergopets.v1', s); sessionStorage.setItem('seeded', '1'); }
@@ -39,7 +44,7 @@ async function open({ office = true, prelude = '', storage = DAY, width = 340, h
   page.on('request', (r) => { if (/api\.met\.no|open-meteo|geolocation/.test(r.url())) external.push(r.url()); });
   await page.goto(base + query);
   await page.waitForSelector('body[data-ready="true"]');
-  return { page, ctx, errors, external };
+  return { page, ctx, errors, external, relayCalls };
 }
 
 const app = (page, view) => page.click(`#view-home [data-open="${view}"]`);
@@ -258,7 +263,9 @@ test('the chip, leaf button and open phone are perches; a cat climbs the wall to
 });
 
 test('night scenery after dark, with dark UI; day scenery by day', async () => {
-  const { page, ctx } = await open({ storage: { settings: { scene: 'night' } } });
+  const clear = { properties: { timeseries: [hour(0, 'clearsky_night', 15)] } };
+  const { page, ctx } = await open({ storage: { settings: { scene: 'night' } }, relayReply: clear });
+  await page.waitForFunction(() => window.__ergopets.weather);
   assert.equal(await page.evaluate(() => window.__ergopets.theme), 'night');
   assert.ok(await page.evaluate(() => document.body.classList.contains('theme-dark')));
   await page.waitForTimeout(300);
@@ -352,16 +359,37 @@ test('a resized pane keeps every pet inside', async () => {
   await ctx.close();
 });
 
-test('no live weather until a provider is chosen: no weather requests, the card explains', async () => {
-  const { page, ctx, external } = await open();
-  await page.waitForTimeout(300);
-  assert.deepEqual(external, []);
-  assert.equal(await page.evaluate(() => window.__ergopets.weather), null);
+test('live weather comes only from our relay, for the time-zone city, and shows in the chip and card', async () => {
+  const { page, ctx, external, relayCalls } = await open();
+  await page.waitForFunction(() => window.__ergopets.weather);
+  assert.deepEqual(external, [], 'nothing goes straight to MET or Open-Meteo');
+  assert.equal(relayCalls.length, 1);
+  assert.match(relayCalls[0], /^https:\/\/ergopets-weather\.d-moriarty\.workers\.dev\/forecast\?lat=-?\d+(\.\d)?&lon=-?\d+(\.\d)?$/);
+  assert.equal(await page.evaluate(() => window.__ergopets.weather.kind), 'rain');
   await page.click('#chip-icon');
-  assert.ok(await page.isVisible('#weather-card'));
-  assert.match(await page.textContent('#weather-card'), /isn’t connected yet/);
+  assert.match(await page.textContent('#weather-card'), /Rain.*from your time zone.*MET Norway/s);
   await page.mouse.click(200, 300);
   assert.ok(await page.isHidden('#weather-card'), 'clicking elsewhere closes it');
+  await page.reload();
+  await page.waitForFunction(() => window.__ergopets?.weather);
+  assert.equal(relayCalls.length, 1, 'served from the 3-hour cache after a reload');
+  await ctx.close();
+});
+
+test('weather switched off: no requests, the card says how to turn it on', async () => {
+  const { page, ctx, relayCalls } = await open({ storage: { settings: { scene: 'day', weather: false } } });
+  await page.waitForTimeout(400);
+  assert.equal(relayCalls.length, 0);
+  await page.click('#chip-icon');
+  assert.match(await page.textContent('#weather-card'), /Local weather is off/);
+  await ctx.close();
+});
+
+test('relay down: the yard carries on without weather', async () => {
+  const { page, ctx, errors } = await open({ relayReply: { nope: true } });
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.__ergopets.weather), null);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });
 
