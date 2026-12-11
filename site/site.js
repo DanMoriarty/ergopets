@@ -1,6 +1,7 @@
 // The website's yard runs on the add-in's own pet engine and sprite renderer.
 import { Yard, makeRng, GROUND_OFFSET } from './lib/engine/yard.js';
 import { SpriteBank } from './lib/render/sprites.js';
+import { startCritters } from './critters.js';
 
 const $ = (id) => document.getElementById(id);
 const CREW = ['capy', 'miso', 'biscuit', 'frog', 'swifty'];
@@ -163,6 +164,22 @@ function show(i) {
 topics.forEach((b, i) => b.addEventListener('click', () => show(i)));
 show(0);
 
+// ------------------------------------------------------------------ roaming pets
+const critters = still ? null : startCritters({ data, bank, scale });
+
+// The add-in has no download yet, so say so where people click.
+$('get').addEventListener('click', (e) => {
+  e.preventDefault();
+  const b = $('get').getBoundingClientRect(), h = $('hero').getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'pop';
+  el.textContent = 'Almost ready!';
+  el.style.left = `${b.left + b.width / 2 - h.left}px`;
+  el.style.top = `${b.top - h.top}px`;
+  $('fx').append(el);
+  setTimeout(() => el.remove(), 1400);
+});
+
 // ------------------------------------------------------------------ run
 function resize() {
   fit(canvas);
@@ -183,8 +200,9 @@ function loop(t) {
   yard.update(dt);
   render();
   drawSleepers(t);
+  critters.step(dt);
   requestAnimationFrame(loop);
 }
 if (!still) requestAnimationFrame(loop);
-window.__site = { yard };
+window.__site = { yard, critters };
 document.body.dataset.ready = 'true';

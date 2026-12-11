@@ -2,6 +2,12 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 19 · 11 Dec 2026 · roaming pets on the website
+- Daniel asked for: a pet that drops to the bottom when scrolling stops and is dizzy for a bit, the frog crawling the side of the page, both clickable (`site/critters.js`).
+- Footer no longer names products or says "coming soon": Daniel is working on more than Magnetic Slicers, so reference Ergoswift generally, with "digital ergonomics". Footer wording is a draft (ergoswift.tools could not be fetched to match it). "Get ErgoPets" shows "Almost ready!" until there is a download.
+- **Tested (run 11 Dec):** website tests 9 pass (tumble, click, frog at 1200 and 390 px, reduced motion). Screenshots checked.
+- **Waiting on Daniel:** feedback; hosting OK.
+
 ## Checkpoint 18 · 11 Dec 2026 · website built (not published)
 - Daniel approved website concept D ("Perfect!").
 - Built in `site/` (`npm run build:site` -> `dist-site/`). The top yard runs on the add-in's engine and renderer: pets follow the pointer (`Yard.follow`), pat, ball, climb onto the tagline and buttons. Clips in `site/media/` come from `tools/record_clips.py` (real pane, mocked Office.js, illustrative spreadsheet, pet size Big).

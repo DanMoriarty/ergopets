@@ -6,7 +6,7 @@ D = pathlib.Path(__file__).resolve().parent.parent / 'dist-site'
 uri = lambda f: f"data:image/{f.suffix[1:]};base64," + base64.b64encode(f.read_bytes()).decode()
 plain = lambda f: re.sub(r'^export ', '', re.sub(r'^import .*\n', '', (D / f).read_text(), flags=re.M), flags=re.M)
 
-js = '\n'.join(plain(f) for f in ['lib/engine/yard.js', 'lib/render/sprites.js', 'site.js'])
+js = '\n'.join(plain(f) for f in ['lib/engine/yard.js', 'lib/render/sprites.js', 'critters.js', 'site.js'])
 js = js.replace("await (await fetch('lib/assets/pets.json')).json()", (D / 'lib/assets/pets.json').read_text())
 media = {f.name: uri(f) for f in (D / 'media').iterdir()}
 js = ('const MEDIA = {' + ','.join(f"'media/{n}':'{u}'" for n, u in media.items()) + '};\n'

@@ -85,11 +85,49 @@ test('clips switch, and the night scene wakes', async () => {
   await ctx.close();
 });
 
+test('after scrolling stops a pet tumbles down, sees stars, and can be clicked', async () => {
+  const { page, ctx, errors } = await open();
+  assert.equal(await page.locator('.critter:visible').count(), 0, 'none while the yard is on screen');
+  await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
+  const faller = page.locator('.critter:not([data-pet="frog"])');
+  await page.waitForSelector('.critter[data-state="dizzy"]', { timeout: 6000 });
+  const box = await faller.boundingBox();
+  assert.ok(Math.abs(box.y + box.height - 700) < 20, `sits at the bottom (${box.y + box.height})`);
+  assert.ok(await page.isVisible('.stars i >> nth=0'));
+  await faller.click({ force: true });
+  await page.waitForSelector('.critter[data-state="happy"]');
+  assert.ok(await page.isVisible('#critters .pop'));
+  await page.waitForSelector('.critter:not([data-pet="frog"])', { state: 'detached', timeout: 30000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+for (const width of [1200, 390]) {
+  test(`at ${width}px: the frog climbs the right edge and answers a click`, async () => {
+    const { page, ctx } = await open({ viewport: { width, height: 700 } });
+    await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
+    const frog = page.locator('.critter[data-pet="frog"]');
+    await frog.waitFor();
+    const a = await frog.boundingBox();
+    await page.waitForTimeout(3500);
+    const b = await frog.boundingBox();
+    assert.ok(a.x + a.width > width - 12, `on the right edge (${a.x + a.width})`);
+    assert.ok(Math.abs(b.y - a.y) > 20, `climbing (${a.y} -> ${b.y})`);
+    await frog.click({ force: true });
+    assert.match(await page.textContent('#critters .pop'), /Ribbit/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await ctx.close();
+  });
+}
+
 test('with reduced motion the pets stay still and clips show a still picture', async () => {
   const { page, ctx } = await open({ reducedMotion: 'reduce' });
   const before = await pets(page);
   await page.waitForTimeout(800);
   assert.deepEqual(await pets(page), before);
   assert.match(await page.evaluate(() => document.getElementById('clip').currentSrc), /work\.png$/);
+  await page.evaluate(() => scrollTo(0, 900));
+  await page.waitForTimeout(900);
+  assert.equal(await page.locator('.critter').count(), 0, 'no tumbling or climbing pets');
   await ctx.close();
 });
