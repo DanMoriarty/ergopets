@@ -13,5 +13,10 @@
   - to visit the selected cell, the companion can ask Excel's desktop automation (COM) for the cell's position on screen (`Range.Left/Top` plus `ActiveWindow.PointsToScreenPixelsX/Y`), which needs no cell values;
   - it can reuse the same engine and renderer in a WebView2 shell (for example Tauri), so pets look and behave identically.
 - **Mac:** possible later with a separate Swift app. **Excel on the web:** not possible.
-- **Costs and asks:** an unsigned .exe triggers Windows SmartScreen warnings, and code signing has a yearly cost (needs Daniel's OK). It ships outside the Microsoft store (GitHub Releases, later winget).
-- **Effort:** medium, a few build sessions after the side pane ships.
+- **"Unknown publisher" warnings: avoided by shipping through the Microsoft Store** (researched 11 Dec 2026):
+  - An MSIX package submitted to the Store is re-signed by Microsoft, free, with no SmartScreen warnings and with automatic updates.
+  - Store developer registration is now free for individuals and companies.
+  - Direct downloads would need a paid certificate. EV certificates no longer bypass SmartScreen. Azure Artifact Signing (formerly Trusted Signing) isn't available to Australian individuals or organisations.
+  - **Plan:** publish the companion as a Store MSIX under an Ergoswift company account (free; needs Daniel's business verification and his OK to publish).
+- **Effort:** medium, a few build sessions after the side pane ships. A prototype can be built and unit-tested here; anything that touches real Excel needs testing on Daniel's PC (or a Windows CI runner).
+- **Cell interactions (what Daniel wants):** Excel's COM events `SheetSelectionChange` and `SheetChange` give *which* cells changed or were selected, never their values unless asked. With the cell's screen position, pets can trot to the cell you just edited, sit on the selection, peek at a newly typed row, or chase the cursor. Values are never read.
