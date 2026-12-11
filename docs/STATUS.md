@@ -2,6 +2,12 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 16 · 11 Dec 2026 · website concepts
+- Daniel's website direction: game-app feel rather than a professional add-in page, fun and kawaii first, room to add features later, may grow more social, can cross-promote other Ergoswift products.
+- Three concepts on a design canvas (https://claude.ai/artifact/N9W6BuCdSiN7JtVtgqmTmj): A Press Start, B Pet Town, C Sticker Book. Mockups only; nothing built or published.
+- **Waiting on Daniel:** which direction (or mix).
+- **Tested:** no automated tests (mockups). Overview and concept A's hero checked by screenshot.
+
 ## Checkpoint 15 · 11 Dec 2026 · live weather
 - Deployed the MET Norway relay to Daniel's Cloudflare account (`ergopets-weather`, free tier) through the dashboard. Checked live: Sydney forecast returned (24.8 °C, "fair_day"), CORS open, 3-hour cache header, bad coordinates → 400, other paths → 404.
 - The pane now uses live weather (`provider: 'met-relay'`).
