@@ -2,6 +2,12 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 17 · 11 Dec 2026 · website concept D
+- Daniel's feedback on A/B/C: dislikes B; likes the pixel/bubble style at the top only, used sparingly (too many tiles elsewhere); likes the whole crew on A; the site must show the Excel product and must not feel static or simple.
+- Added concept D "Living yard" on the same canvas: moving crew, pat to react, three clips of the real pane (mocked Office.js, illustrative spreadsheet), night/wake scene, no tiles.
+- **Waiting on Daniel:** feedback on D. Nothing built or published.
+- **Tested (mockup only):** rendered locally at 1200 px and 390 px; pat, wake and clip switching clicked. No horizontal overflow.
+
 ## Checkpoint 16 · 11 Dec 2026 · website concepts
 - Daniel's website direction: game-app feel rather than a professional add-in page, fun and kawaii first, room to add features later, may grow more social, can cross-promote other Ergoswift products.
 - Three concepts on a design canvas (https://claude.ai/artifact/N9W6BuCdSiN7JtVtgqmTmj): A Press Start, B Pet Town, C Sticker Book. Mockups only; nothing built or published.
