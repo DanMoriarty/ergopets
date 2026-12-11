@@ -14,7 +14,7 @@ export function defaultState() {
     names: {},           // renamed built-ins
     equipped: {},        // petId -> {head, eyes, neck}
     stats: newStats(),
-    settings: { ...DEFAULT_SETTINGS, scene: 'auto', petSize: 1 },
+    settings: { ...DEFAULT_SETTINGS, scene: 'auto', petSize: 1, weather: true, weatherPrecise: false },
     birthdays: {},       // made-up pets: the day they were created
   };
 }

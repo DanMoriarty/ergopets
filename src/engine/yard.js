@@ -8,7 +8,7 @@
 
 export const FRAME = 32;
 export const EDGE = 14;          // keeps a pet's whole frame inside the yard
-export const GROUND_OFFSET = 20; // feet line above the bottom of the yard
+export const GROUND_OFFSET = 34; // feet line above the bottom of the yard (matches scene-*.png)
 
 export function makeRng(seed = 1) {
   let s = seed >>> 0 || 1;
@@ -35,6 +35,7 @@ const PEEK_COOLDOWN_MS = 15000;
 const CLIMB_FACTOR = 0.6;
 const FLY_FACTOR = 1.8;
 const FIXED = new Set(['ground', 'wallL', 'wallR', 'air']);
+const BOWL_SIZE = 4;
 
 export class Yard {
   constructor({ width, height = 200, anims, durations, speeds = {}, flyers = {}, nonClimbers = {}, rng = makeRng(7), settings = {} }) {
@@ -50,6 +51,7 @@ export class Yard {
     this.pets = [];
     this.perches = [];
     this.ball = null;
+    this.bowl = null;     // { x, food } once the pane places it
     this.effects = [];
     this.now = 0;
     this.lastActivity = 0;
@@ -83,6 +85,7 @@ export class Yard {
   resize(width, height = this.height) {
     this.width = width;
     this.height = height;
+    if (this.bowl) this.bowl.x = clamp(this.bowl.x, EDGE, width - EDGE);
     for (const p of this.pets) {
       if (p.surface === 'ground') { p.y = this.groundY; p.x = clamp(p.x, EDGE, width - EDGE); }
       if (p.surface === 'wallR') p.x = width;
@@ -136,6 +139,35 @@ export class Yard {
     this.lastPeek = this.now;
     const p = awake[Math.floor(this.rng() * awake.length)];
     this.go(p, [{ type: 'walk', x: EDGE, surface: 'ground' }, { type: 'face', dir: -1 }, { type: 'emote', emote: '?', ms: PEEK_MS }]);
+  }
+
+  // ---------------------------------------------------------------- food bowl
+  /** Place the bowl on the ground at x (keeps its food). */
+  setBowl(x) {
+    this.bowl = { x: clamp(x, EDGE, this.width - EDGE), food: this.bowl?.food ?? 0, ringAt: this.bowl?.ringAt ?? -Infinity };
+  }
+
+  /** Top the bowl up (it holds one serving per pet, up to 4). */
+  fillBowl() {
+    if (!this.bowl) return;
+    this.bowl.food = BOWL_SIZE;
+    this.emit('fill', {});
+  }
+
+  /** Ring/shake the bowl: every pet comes running, waking up if needed, to eat. */
+  ringBowl() {
+    if (!this.bowl) return;
+    this.activity();
+    this.bowl.ringAt = this.now;
+    this.emit('ring', {});
+    const order = [...this.pets].sort((a, b) => Math.abs(a.x - this.bowl.x) - Math.abs(b.x - this.bowl.x));
+    order.forEach((p, i) => {
+      const side = i % 2 ? 1 : -1;
+      const spot = clamp(this.bowl.x + side * (12 + 12 * Math.floor(i / 2)), EDGE, this.width - EDGE);
+      if (p.state === 'sleep') this.emote(p, '!', 900);
+      if (p.surface === 'wallL' || p.surface === 'wallR') this.drop(p);
+      this.go(p, [...this.route(p, 'ground', spot), { type: 'eat' }]);
+    });
   }
 
   // ---------------------------------------------------------------- actions
@@ -255,6 +287,21 @@ export class Yard {
       case 'fly': p.state = 'fly'; p.anim = 'fly'; p.surface = 'air'; p.until = null; break;
       case 'hop': this.hop(p, s); this.nextStep(p); break;
       case 'face': p.dir = s.dir; this.nextStep(p); break;
+      case 'eat': {
+        p.plan = [];
+        const b = this.bowl;
+        if (b) p.dir = b.x >= p.x ? 1 : -1;
+        if (b && b.food > 0) {
+          b.food -= 1;
+          this.setState(p, 'happy', { ms: 1600 });
+          this.effects.push({ type: 'crumbs', x: b.x, y: this.groundY, born: this.now, ttl: 900 });
+          this.emit('ate', { id: p.id, x: p.x, y: p.y });
+        } else {
+          this.setState(p, 'idle');
+          this.emote(p, '?', 1500);
+        }
+        break;
+      }
       case 'emote':
         p.plan = [];
         this.setState(p, 'idle');
@@ -319,7 +366,7 @@ export class Yard {
     if (p.emote && this.now >= p.emote.until) p.emote = null;
 
     // ground pets chase the ball
-    if (this.ball && p.surface === 'ground' && (p.state === 'idle' || p.state === 'walk')) {
+    if (this.ball && p.surface === 'ground' && (p.state === 'idle' || p.state === 'walk') && !p.plan.some((st) => st.type === 'eat')) {
       const reach = clamp(this.ball.x, EDGE, this.width - EDGE);
       if (Math.abs(reach - p.x) > 5) {
         p.plan = [{ type: 'walk', x: reach, surface: 'ground' }];
@@ -401,6 +448,7 @@ export class Yard {
         state: p.state, anim: p.anim, frame: p.frame, emote: p.emote?.type || null,
       })),
       ball: this.ball ? { x: this.ball.x, y: this.ball.y } : null,
+      bowl: this.bowl ? { x: this.bowl.x, food: this.bowl.food, ringing: this.now - this.bowl.ringAt < 700 } : null,
       effects: this.effects.map((e) => ({ ...e, age: this.now - e.born })),
     };
   }

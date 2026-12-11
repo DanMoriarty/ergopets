@@ -22,7 +22,7 @@ test.before(async () => {
 });
 test.after(async () => { await browser?.close(); server?.close(); });
 
-async function open({ office = true, prelude = '', storage = DAY, width = 340, height = 640 } = {}) {
+async function open({ office = true, prelude = '', storage = DAY, width = 340, height = 640, query = '' } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
   const page = await ctx.newPage();
   const errors = [];
@@ -35,9 +35,11 @@ async function open({ office = true, prelude = '', storage = DAY, width = 340, h
       if (!sessionStorage.getItem('seeded')) { localStorage.setItem('ergopets.v1', s); sessionStorage.setItem('seeded', '1'); }
     }, JSON.stringify(storage));
   }
-  await page.goto(base);
+  const external = [];
+  page.on('request', (r) => { if (/api\.met\.no|open-meteo|geolocation/.test(r.url())) external.push(r.url()); });
+  await page.goto(base + query);
   await page.waitForSelector('body[data-ready="true"]');
-  return { page, ctx, errors };
+  return { page, ctx, errors, external };
 }
 
 const app = (page, view) => page.click(`#view-home [data-open="${view}"]`);
@@ -102,8 +104,9 @@ test('clicking a pet pets it: "+1 pat" pop-up with its own sound, count saved', 
   await page.evaluate(() => { const y = window.__ergopets.yard; y.paused = true; });
   const pos = await page.evaluate(() => {
     const y = window.__ergopets.yard;
+    for (const q of y.pets) { q.surface = 'ground'; q.y = y.groundY; q.x = 20; q.plan = []; q.state = 'idle'; } // everyone else out of the way
     const p = y.pets.find((q) => q.id === 'miso');
-    p.surface = 'ground'; p.y = y.groundY; p.x = 100; p.plan = [];
+    p.x = Math.round(y.width * 0.6); // clear of the bowl and the leaf button
     const [cx, cy] = y.centre(p);
     const k = document.getElementById('yard').getBoundingClientRect().width / document.getElementById('yard').width;
     return { x: cx * k, y: cy * k };
@@ -262,7 +265,7 @@ test('night scenery after dark, with dark UI; day scenery by day', async () => {
   await page.screenshot({ path: path.join(SHOTS, 'pane-night.png') });
   await phone(page);
   await page.waitForTimeout(300);
-  assert.ok(await page.evaluate(() => getComputedStyle(document.getElementById('chip-sun')).display === 'none'), 'only the moon at night');
+  assert.match(await page.innerHTML('#chip-icon'), /F4E9C8/, 'the moon at night');
   await page.screenshot({ path: path.join(SHOTS, 'pane-night-phone.png') });
   await ctx.close();
   const d = await open();
@@ -346,5 +349,52 @@ test('a resized pane keeps every pet inside', async () => {
     return y.pets.every((p) => p.x >= 0 && p.x <= y.width && p.y <= y.groundY);
   });
   assert.ok(ok);
+  await ctx.close();
+});
+
+test('no live weather until a provider is chosen: no weather requests, the card explains', async () => {
+  const { page, ctx, external } = await open();
+  await page.waitForTimeout(300);
+  assert.deepEqual(external, []);
+  assert.equal(await page.evaluate(() => window.__ergopets.weather), null);
+  await page.click('#chip-icon');
+  assert.ok(await page.isVisible('#weather-card'));
+  assert.match(await page.textContent('#weather-card'), /isn’t connected yet/);
+  await page.mouse.click(200, 300);
+  assert.ok(await page.isHidden('#weather-card'), 'clicking elsewhere closes it');
+  await ctx.close();
+});
+
+for (const kind of ['rain', 'snow', 'partly', 'storm', 'fog']) {
+  test(`weather in the yard: ${kind}`, async () => {
+    const { page, ctx, errors } = await open({ query: `?weather=${kind}` });
+    await page.waitForTimeout(700);
+    assert.equal(await page.evaluate(() => window.__ergopets.weather.kind), kind);
+    await page.click('#chip-icon');
+    await page.waitForTimeout(250);
+    const text = await page.textContent('#weather-card');
+    assert.match(text, /High .*Low .*Rain/);
+    await page.screenshot({ path: path.join(SHOTS, `pane-weather-${kind}.png`) });
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+test('tapping the bowl fills it and rings it; the pets come and eat', async () => {
+  const { page, ctx } = await open({ storage: { ...DAY, settings: { scene: 'day', reactions: false } } });
+  const pt = await page.evaluate(() => {
+    const r = window.__ergopets.bowlRect();
+    const k = document.getElementById('yard').getBoundingClientRect().width / document.getElementById('yard').width;
+    for (const p of window.__ergopets.yard.pets) { p.x = window.__ergopets.yard.width - 20; p.plan = []; p.state = 'idle'; p.surface = 'ground'; p.y = window.__ergopets.yard.groundY; }
+    return { x: (r.x + r.w / 2) * k, y: (r.y + r.h / 2) * k };
+  });
+  await page.mouse.click(pt.x, pt.y);
+  assert.equal(await page.textContent('.pop'), 'Bowl filled');
+  assert.equal(await page.evaluate(() => window.__ergopets.yard.bowl.food), 4);
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(SHOTS, 'pane-bowl.png') });
+  await tick(page, 30000); // Capy is a slow walker
+  const food = await page.evaluate(() => window.__ergopets.yard.bowl.food);
+  assert.equal(food, 1, 'three pets each ate a serving');
   await ctx.close();
 });

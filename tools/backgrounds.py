@@ -15,8 +15,8 @@ import sys
 
 from PIL import Image
 
-W, H = 480, 240
-GROUND = H - 20  # feet line inside the strip
+W, H = 480, 254
+GROUND = H - 34  # feet line inside the strip (a raised, thicker band of grass and earth)
 
 THEMES = {
     "day": {
@@ -150,8 +150,10 @@ def strip(name):
         for x in range(W):
             if y == GROUND - 1:
                 c = t["grass_hi"]
-            elif y < GROUND + 4:
+            elif y < GROUND + 5:
                 c = t["grass"]
+            elif y == GROUND + 5:
+                c = t["grass_hi"] if (x // 3) % 4 == 0 else t["grass"]
             else:
                 c = t["ground_lo"] if (x * 7 + y * 3) % 11 == 0 else t["ground"]
             px.set(x, y, c)

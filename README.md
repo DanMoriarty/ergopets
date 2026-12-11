@@ -29,7 +29,8 @@ Little companions for big spreadsheets. Free, open-source pixel pets that live i
 | `src/pane/` | The Excel side pane ("Pet yard") and the only code that talks to Excel |
 | `src/assets/` | `pets.json` (generated sprite data) and icons |
 | `sprites/` | Hand-placed pixel art source (`concepts/styles.py`) and exported PNG sheets |
-| `tools/` | Sprite export, previews, build and a tiny local server |
+| `tools/` | Sprite export, scenery, previews, build and a tiny local server |
+| `relay/` | Optional weather relay (Cloudflare Worker) for MET Norway data; not deployed |
 | `tests/` | Engine unit tests and Playwright tests with a mocked Office.js |
 | `docs/` | Status log, decisions, sideload guide, previews |
 
@@ -51,7 +52,7 @@ npm run test:e2e                       # pane tests in headless Chrome (CHROME_P
 npm run serve                          # http://127.0.0.1:3000/pane/taskpane.html (demo mode)
 node tools/build.mjs https://host/path # dist/ + manifest.xml for sideloading
 ```
-See [docs/SIDELOAD.md](docs/SIDELOAD.md) to try it in Excel.
+See [docs/SIDELOAD.md](docs/SIDELOAD.md) to try it in Excel and [docs/UNINSTALL.md](docs/UNINSTALL.md) to remove it.
 
 ## Licence
 - Code: [MIT](LICENSE)

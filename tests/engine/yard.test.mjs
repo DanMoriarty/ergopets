@@ -256,3 +256,54 @@ test('resizing keeps everyone inside', () => {
   assert.ok(p.x <= 100 - EDGE);
   assert.equal(p.y, y.groundY);
 });
+
+test('ringing the bowl calls every pet, wakes sleepers, and they eat one serving each', () => {
+  const y = yard({ settings: { reactions: false } });
+  y.setPerches([{ id: 'chip', x0: 6, x1: 80, y: 40 }]);
+  y.setBowl(80);
+  const a = y.addPet({ id: 'a', kind: 'cat' });
+  const b = y.addPet({ id: 'b', kind: 'swift' });
+  const c = y.addPet({ id: 'c', kind: 'cat' });
+  y.hop(c, { surface: 'chip', x: 30 });
+  a.state = 'sleep';
+  let ate = 0, rang = 0;
+  y.on('ate', () => ate++);
+  y.on('ring', () => rang++);
+  y.fillBowl();
+  assert.equal(y.bowl.food, 4);
+  y.ringBowl();
+  assert.equal(rang, 1);
+  assert.equal(y.snapshot().bowl.ringing, true);
+  for (let i = 0; i < 3000 && ate < 3; i++) y.update(20);
+  assert.equal(ate, 3, 'all three pets came and ate');
+  assert.equal(y.bowl.food, 1);
+  for (const p of [a, b, c]) {
+    assert.equal(p.surface, 'ground');
+    assert.ok(Math.abs(p.x - 80) <= 30, `near the bowl (x=${p.x})`);
+  }
+});
+
+test('an empty bowl gets a puzzled look, not a meal', () => {
+  const y = yard({ settings: { reactions: false } });
+  y.setBowl(60);
+  const p = y.addPet({ id: 'a', kind: 'cat' });
+  p.x = 60;
+  y.ringBowl();
+  for (let i = 0; i < 200 && !p.emote; i++) y.update(20);
+  assert.equal(p.emote?.type, '?');
+  assert.equal(y.bowl.food, 0);
+});
+
+test('the ball does not distract pets on their way to dinner', () => {
+  const y = yard({ settings: { reactions: false } });
+  y.setBowl(40);
+  y.fillBowl();
+  const p = y.addPet({ id: 'a', kind: 'cat' });
+  p.x = 140;
+  y.ringBowl();
+  y.throwBall();
+  let ate = 0;
+  y.on('ate', () => ate++);
+  for (let i = 0; i < 1500 && !ate; i++) y.update(20);
+  assert.equal(ate, 1);
+});

@@ -3,6 +3,7 @@ import { ACCESSORIES, isUnlocked, lockReason, recordVisit, isBirthday } from '..
 import { SpriteBank, drawAccessories } from '../render/sprites.js';
 import { load, save, reset } from './storage.js';
 import { connectExcel } from './excel-adapter.js';
+import { getWeather, LABELS, formatTemp, useFahrenheit } from './weather.js';
 
 const MAX_IN_YARD = 4;
 const SOUNDS = { swift: 'Chirp!', cat: 'Mew!', dog: 'Woof!', capybara: 'Squeak!', frog: 'Ribbit!' };
@@ -12,6 +13,9 @@ let data, bank, yard, state, scenes = {};
 let px = 1;          // device pixels per world pixel
 let theme = 'day';   // scenery: 'day' | 'night'
 let officeDark = false;
+let weather = null;    // today's weather, or null (no live weather)
+let tzPlaces = null;
+const weatherOverride = new URLSearchParams(location.search).get('weather');
 const today = () => new Date();
 const isoToday = () => { const d = today(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -46,6 +50,7 @@ function resize() {
   cssPerWorld = m.cssPerWorld;
   skyCache = null;
   yard?.resize(m.w, m.h);
+  placeBowl();
   updatePerches();
 }
 
@@ -81,6 +86,7 @@ function buildYard() {
     popText(`${SOUNDS[p?.animal] || '♥'} +1 pat`, x, y - 20);
   });
   yard.on('treat', () => popText('Yum!', yard.width / 2, yard.groundY - 40));
+  yard.on('ate', ({ x, y }) => popText('Nom!', x, y - 34));
   yard.on('break', () => setChipNote('Stretch break?', 60000));
 }
 
@@ -113,8 +119,7 @@ function applyTheme() {
   const dark = theme === 'night' || officeDark;
   document.body.classList.toggle('theme-dark', dark);
   document.body.classList.toggle('theme-light', !dark);
-  $('chip-sun').style.display = theme === 'night' ? 'none' : '';
-  $('chip-moon').style.display = theme === 'night' ? '' : 'none';
+  $('chip-icon').innerHTML = weatherIcon(weather?.kind || 'clear', theme === 'night');
   skyCache = null;
 }
 
@@ -128,6 +133,73 @@ function detectOfficeDark() {
     }
   } catch { /* not in Office */ }
   return false;
+}
+
+// ------------------------------------------------------------------ weather
+const SUN = '<circle cx="12" cy="12" r="4.6" fill="#FFC83D" stroke="#F2A62B" stroke-width="1.6"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="#F2A62B" stroke-width="2" stroke-linecap="round"/>';
+const MOON = '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z" fill="#F4E9C8" stroke="#D8C89A" stroke-width="1.2"/>';
+const CLOUD = (x = 0, y = 0, fill = '#FFFFFF', stroke = '#9AA6C0') => `<path transform="translate(${x} ${y})" d="M7 19h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7 19z" fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>`;
+const DROPS = '<path d="M9 20.5l-1 2M13 20.5l-1 2M17 20.5l-1 2" stroke="#5AA9E6" stroke-width="1.8" stroke-linecap="round"/>';
+const FLAKES = '<path d="M9 21.5h.01M13 22.5h.01M17 21.5h.01" stroke="#9FC9F0" stroke-width="2.6" stroke-linecap="round"/>';
+const BOLT = '<path d="M13 17l-2.5 4h3l-2 3.5" stroke="#FFC83D" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+const FOG = '<path d="M4 20h16M6 23h12" stroke="#9AA6C0" stroke-width="1.8" stroke-linecap="round"/>';
+
+function weatherIcon(kind, night) {
+  const orb = night ? MOON : SUN;
+  const lift = (inner) => `<g transform="translate(0 -2.5)">${inner}</g>`;
+  const body = {
+    clear: orb,
+    partly: `<g transform="translate(-3 -4) scale(.85)">${orb}</g>${CLOUD(1, 1)}`,
+    cloudy: `${CLOUD(-3, -3, '#E8ECF6')}${CLOUD(1, 1)}`,
+    fog: `${lift(CLOUD())}${FOG}`,
+    drizzle: `<g transform="translate(-3 -6) scale(.8)">${orb}</g>${lift(CLOUD(1, 0))}${DROPS}`,
+    rain: `${lift(CLOUD(0, 0, '#DCE3F0'))}${DROPS}`,
+    snow: `${lift(CLOUD())}${FLAKES}`,
+    storm: `${lift(CLOUD(0, 0, '#B8C1D6', '#6D7894'))}${BOLT}`,
+  }[kind] || orb;
+  return `<svg viewBox="0 0 24 26" aria-hidden="true">${body}</svg>`;
+}
+
+function renderWeatherCard() {
+  const card = $('weather-card');
+  const night = theme === 'night';
+  if (!weather) {
+    const off = !state.settings.weather;
+    card.innerHTML = `<div class="w-top">${weatherIcon('clear', night)}<div><div class="w-label">${night ? 'Night time' : 'Day time'}</div>
+      <div class="w-small">${off ? 'Local weather is off. Turn it on in PetPhone › Settings.' : 'Live weather isn’t connected yet, so the yard shows plain ' + (night ? 'night' : 'day') + '.'}</div></div></div>`;
+    return;
+  }
+  const f = useFahrenheit();
+  const rain = weather.rainChance != null ? `${weather.rainChance}%` : weather.rainMm != null ? `${weather.rainMm} mm` : '–';
+  card.innerHTML = `<div class="w-top">${weatherIcon(weather.kind, night)}<div><div class="w-now">${formatTemp(weather.temp, f)}</div>
+    <div class="w-label">${LABELS[weather.kind]}</div></div></div>
+    <div class="w-row"><span>High ${formatTemp(weather.high, f)}</span><span>Low ${formatTemp(weather.low, f)}</span><span>Rain ${rain}</span></div>
+    <div class="w-small">${escapeHtml(weather.place)}${weather.approx ? ' (from your time zone)' : ''} · ${weather.sourceUrl ? `Data: <a href="${weather.sourceUrl}" target="_blank" rel="noopener">${escapeHtml(weather.source)}</a>, CC BY 4.0` : escapeHtml(weather.source)}</div>`;
+}
+
+function escapeHtml(t) { return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+async function refreshWeather() {
+  try {
+    tzPlaces ||= await (await fetch(new URL('../assets/tz-places.json', import.meta.url))).json();
+  } catch { tzPlaces = {}; }
+  weather = await getWeather({ enabled: state.settings.weather !== false, precise: !!state.settings.weatherPrecise, tzPlaces, override: weatherOverride });
+  applyTheme();
+  if (!$('weather-card').hidden) renderWeatherCard();
+}
+
+function setupWeather() {
+  $('chip-icon').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const card = $('weather-card');
+    card.hidden = !card.hidden;
+    $('chip-icon').setAttribute('aria-expanded', String(!card.hidden));
+    if (!card.hidden) renderWeatherCard();
+  });
+  document.addEventListener('click', (e) => {
+    if (!$('weather-card').hidden && !$('weather-card').contains(e.target)) { $('weather-card').hidden = true; $('chip-icon').setAttribute('aria-expanded', 'false'); }
+  });
+  setInterval(refreshWeather, 30 * 60 * 1000);
 }
 
 // ------------------------------------------------------------------ chip
@@ -162,11 +234,15 @@ function drawPix(ctx, art, x, y, map = PIX) {
 
 let skyCache = null;
 function sky(w, h) {
-  if (skyCache && skyCache.w === w && skyCache.h === h && skyCache.theme === theme) return skyCache.c;
+  const kind = weather?.kind || 'clear';
+  if (skyCache && skyCache.w === w && skyCache.h === h && skyCache.theme === theme && skyCache.kind === kind) return skyCache.c;
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
-  const [top, bottom] = theme === 'night' ? [[22, 28, 54], [52, 62, 104]] : [[176, 218, 255], [232, 246, 255]];
+  const grey = { clear: 0, partly: 0.1, cloudy: 0.45, fog: 0.55, drizzle: 0.45, rain: 0.6, snow: 0.4, storm: 0.75 }[kind];
+  const base = theme === 'night' ? [[22, 28, 54], [52, 62, 104]] : [[176, 218, 255], [232, 246, 255]];
+  const greyTo = theme === 'night' ? [[30, 32, 44], [58, 60, 74]] : [[150, 160, 178], [205, 210, 220]];
+  const [top, bottom] = base.map((c, i) => c.map((v, k) => Math.round(v + (greyTo[i][k] - v) * grey)));
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const steps = 7;
   const img = ctx.createImageData(w, h);
@@ -183,7 +259,7 @@ function sky(w, h) {
   }
   ctx.putImageData(img, 0, 0);
   const rng = makeRng(99);
-  if (theme === 'night') {
+  if (theme === 'night' && grey < 0.4) {
     for (let i = 0; i < (w * h) / 900; i++) {
       ctx.fillStyle = rng() < 0.8 ? '#E6ECFF' : '#FFE6AA';
       ctx.fillRect(Math.floor(rng() * w), Math.floor(rng() * h * 0.6), 1, 1);
@@ -193,14 +269,17 @@ function sky(w, h) {
     for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) if (x * x + y * y <= 49) ctx.fillRect(mx + x, my + y, 1, 1);
     ctx.fillStyle = '#DCD1B0';
     for (const [x, y] of [[2, -2], [3, -2], [-3, 2], [1, 3]]) ctx.fillRect(mx + x, my + y, 1, 1);
-  } else {
-    ctx.fillStyle = '#FFFFFF';
-    for (let i = 0; i < Math.max(2, w / 90); i++) {
-      const cx = Math.floor(rng() * w), cy = 20 + Math.floor(rng() * h * 0.3);
-      ctx.fillRect(cx, cy, 16, 4); ctx.fillRect(cx + 3, cy - 3, 8, 3); ctx.fillRect(cx + 9, cy - 2, 5, 2);
+  }
+  const clouds = { clear: theme === 'night' ? 0 : 1, partly: 3, cloudy: 7, fog: 4, drizzle: 6, rain: 8, snow: 6, storm: 9 }[kind];
+  ctx.fillStyle = theme === 'night' ? (grey > 0.3 ? '#4A4E66' : '#3A4472') : (grey > 0.3 ? '#E4E8EF' : '#FFFFFF');
+  if (clouds) {
+    for (let i = 0; i < Math.max(1, (w / 200) * clouds); i++) {
+      const cx = Math.floor(rng() * w), cy = 10 + Math.floor(rng() * h * 0.35);
+      const k = 1 + Math.floor(rng() * 2);
+      ctx.fillRect(cx, cy, 16 * k, 4 * k); ctx.fillRect(cx + 3 * k, cy - 3 * k, 8 * k, 3 * k); ctx.fillRect(cx + 9 * k, cy - 2 * k, 5 * k, 2 * k);
     }
   }
-  skyCache = { w, h, theme, c };
+  skyCache = { w, h, theme, kind, c };
   return c;
 }
 
@@ -235,6 +314,7 @@ function render() {
   const strip = scenes[theme];
   if (strip?.complete) for (let x = 0; x < w; x += strip.width) ctx.drawImage(strip, x, h - strip.height);
   const snap = yard.snapshot();
+  if (snap.bowl) drawBowl(ctx, snap.bowl);
   for (const p of snap.pets) {
     drawPet(ctx, petById(p.id) || p, p);
     if (p.emote && EMOTES[p.emote]) {
@@ -247,8 +327,58 @@ function render() {
     const rise = (e.age / e.ttl) * 14;
     if (e.type === 'heart') drawPix(ctx, HEART, e.x - 2, e.y - rise);
     if (e.type === 'treat') drawPix(ctx, TREAT, e.x - 2, e.y - 4);
+    if (e.type === 'crumbs') drawPix(ctx, ['Y.Y', '.Y.'], e.x - 1 + Math.round(Math.sin(e.age / 60) * 2), e.y - 8 - rise / 2);
+  }
+  drawWeather(ctx, w, h);
+}
+
+// ------------------------------------------------------------------ weather effects
+let drops = [];
+let flashUntil = 0;
+function drawWeather(ctx, w, h) {
+  const kind = weather?.kind;
+  const rate = { drizzle: 0.03, rain: 0.08, storm: 0.12, snow: 0.04 }[kind] || 0;
+  const snow = kind === 'snow';
+  if (rate && !yard.paused) {
+    for (let i = 0; i < w * rate; i++) if (Math.random() < 0.25) drops.push({ x: Math.random() * (w + 40) - 20, y: -4, v: snow ? 12 + Math.random() * 10 : 120 + Math.random() * 60, s: Math.random() });
+  }
+  const dt = 1 / 60;
+  ctx.fillStyle = snow ? '#FFFFFF' : theme === 'night' ? 'rgba(170,190,230,0.7)' : 'rgba(90,120,170,0.6)';
+  drops = drops.filter((d) => {
+    if (!yard.paused) { d.y += d.v * dt; d.x += snow ? Math.sin(d.y / 9 + d.s * 6) * 0.3 : -d.v * dt * 0.25; }
+    if (snow) ctx.fillRect(Math.round(d.x), Math.round(d.y), d.s > 0.7 ? 2 : 1, d.s > 0.7 ? 2 : 1);
+    else { ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 3); }
+    return d.y < yard.groundY + 8;
+  });
+  if (kind === 'fog') {
+    ctx.fillStyle = theme === 'night' ? 'rgba(120,130,160,0.22)' : 'rgba(235,240,245,0.38)';
+    ctx.fillRect(0, h - 150, w, 150);
+    ctx.fillRect(0, h - 90, w, 90);
+  }
+  if (kind === 'storm' && !yard.paused) {
+    const t = performance.now();
+    if (t > flashUntil + 6000 && Math.random() < 0.004) flashUntil = t + 90;
+    if (t < flashUntil) { ctx.fillStyle = 'rgba(255,255,240,0.55)'; ctx.fillRect(0, 0, w, h); }
   }
 }
+
+// ------------------------------------------------------------------ food bowl
+const BOWL = ['..KKKKKKKK..', '.KRRRRRRRRK.', 'KRRWRRRRRRRK', '.KRRRRRRRRK.', '..KKKKKKKK..'];
+const FOOD = ['..YBYYBY..', '.YYBYYBYY.'];
+const NOTE = ['..KK', '..K.', '.KK.', 'KKK.', 'KK..'];
+function bowlRect() { const b = yard.bowl; return { x: Math.round(b.x) - 6, y: yard.groundY - 6, w: 12, h: 7 }; }
+function drawBowl(ctx, b) {
+  const r = bowlRect();
+  const shake = b.ringing ? Math.round(Math.sin(performance.now() / 30) * 1.5) : 0;
+  if (b.food > 0) drawPix(ctx, b.food > 2 ? FOOD : [FOOD[1]], r.x + 1 + shake, r.y - (b.food > 2 ? 1 : 0), { Y: '#E8B04B', B: '#B07A3A' });
+  drawPix(ctx, BOWL, r.x + shake, r.y + 1);
+  if (b.ringing) {
+    const ink = theme === 'night' ? '#FFE6AA' : '#2B1B1E';
+    drawPix(ctx, NOTE, r.x - 6, r.y - 10, { K: ink });
+    drawPix(ctx, NOTE, r.x + 13, r.y - 13, { K: ink });
+  }
+}
+function placeBowl() { if (yard) yard.setBowl(Math.max(30, Math.round(yard.width * 0.3))); }
 
 let last = 0, lastPerch = 0;
 function loop(t) {
@@ -308,7 +438,16 @@ function setupPhone() {
     $('pause-label').textContent = yard.paused ? 'Resume' : 'Pause';
   });
   $('yard').addEventListener('click', (e) => {
-    const p = yard.petAt(e.clientX / cssPerWorld, e.clientY / cssPerWorld);
+    const wx = e.clientX / cssPerWorld, wy = e.clientY / cssPerWorld;
+    if (yard.bowl) {
+      const r = bowlRect();
+      if (wx >= r.x - 3 && wx <= r.x + r.w + 3 && wy >= r.y - 6 && wy <= r.y + r.h + 3) {
+        if (yard.bowl.food < 4) { yard.fillBowl(); popText('Bowl filled', yard.bowl.x, yard.groundY - 12); }
+        yard.ringBowl();
+        return;
+      }
+    }
+    const p = yard.petAt(wx, wy);
     if (p) yard.petPet(p.id);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('phone').hidden) closePhone(); });
@@ -488,6 +627,8 @@ function setupSettings() {
   $('set-climb').checked = s.climbing !== false;
   $('set-scene').value = s.scene || 'auto';
   $('set-size').value = String(s.petSize || 1);
+  $('set-weather').checked = s.weather !== false;
+  $('set-precise').checked = !!s.weatherPrecise;
   const apply = () => {
     const sizeChanged = String(s.petSize || 1) !== $('set-size').value;
     s.reactions = $('set-reactions').checked;
@@ -496,12 +637,16 @@ function setupSettings() {
     s.climbing = $('set-climb').checked;
     s.scene = $('set-scene').value;
     s.petSize = Number($('set-size').value);
+    const weatherChanged = s.weather !== $('set-weather').checked || !!s.weatherPrecise !== $('set-precise').checked;
+    s.weather = $('set-weather').checked;
+    s.weatherPrecise = $('set-precise').checked;
+    if (weatherChanged) refreshWeather();
     Object.assign(yard.settings, s);
     persist();
     applyTheme();
     if (sizeChanged) resize();
   };
-  ['set-reactions', 'set-sleep', 'set-break', 'set-climb', 'set-scene', 'set-size'].forEach((id) => $(id).addEventListener('change', apply));
+  ['set-reactions', 'set-sleep', 'set-break', 'set-climb', 'set-scene', 'set-size', 'set-weather', 'set-precise'].forEach((id) => $(id).addEventListener('change', apply));
   let armed = false;
   $('set-reset').addEventListener('click', () => {
     if (!armed) {
@@ -538,7 +683,9 @@ async function start() {
   setupPhone();
   setupMaker();
   setupSettings();
+  setupWeather();
   refreshChip();
+  refreshWeather();
   window.addEventListener('resize', resize);
   requestAnimationFrame(loop);
 
@@ -553,7 +700,7 @@ async function start() {
     excel: '',
   };
   $('mode-note').textContent = (notes[conn.mode] ?? '') + (conn.detail ? ` (${conn.detail})` : '');
-  window.__ergopets = { yard, get state() { return state; }, mode: conn.mode, openPhone, closePhone, get theme() { return theme; } };
+  window.__ergopets = { yard, get state() { return state; }, mode: conn.mode, openPhone, closePhone, get theme() { return theme; }, get weather() { return weather; }, bowlRect };
   document.body.dataset.ready = 'true';
 }
 

@@ -2,6 +2,11 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 14 · 11 Dec 2026 · weather, bowl, ground
+- Built: raised ground, food bowl (fill, ring, pets come and eat), weather (yard effects, chip icon, today's card, time-zone location, opt-in precise), MET relay code (not deployed), `docs/UNINSTALL.md`, `docs/FEASIBILITY.md` (footer pane, roaming).
+- **Tested (run 11 Dec):** `npm test` 36 pass (engine, build, weather). `npm run test:e2e` 28 pass, run twice; one flaky test made deterministic. Screenshots: `docs/preview/pane-weather-*.png`, `pane-bowl.png`.
+- **Waiting on Daniel:** the weather data source (DECISIONS). Until then the yard shows plain day or night and makes no weather requests.
+
 ## Checkpoint 13 · 11 Dec 2026 · pane v2
 - Daniel chose concept A (leaf button and chip), no talking, day/night by the clock, and loves climbing and interacting with the UI. Details are in DECISIONS.
 - Built: scenery v2 (`tools/backgrounds.py` → `src/assets/scene-day.png` / `scene-night.png`); engine v2 (walls, perches, emotes, flyers, non-climbers); pane v2 (full-pane yard, chip, leaf, PetPhone apps, themes, pixel size).
