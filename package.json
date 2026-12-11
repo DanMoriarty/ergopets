@@ -15,7 +15,8 @@
     "sprites": "python3 tools/export_pets.py",
     "test": "node --test tests/engine/*.test.mjs",
     "test:e2e": "node --test tests/e2e/*.test.mjs",
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "build:site": "node tools/build_site.mjs"
   },
   "devDependencies": {
     "office-addin-debugging": "^7.0.1",

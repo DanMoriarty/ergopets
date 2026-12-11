@@ -2,6 +2,13 @@
 
 Short checkpoint log, newest first. Any session should be able to resume from this file plus `docs/BRIEF.md` and `docs/DECISIONS.md`.
 
+## Checkpoint 18 · 11 Dec 2026 · website built (not published)
+- Daniel approved website concept D ("Perfect!").
+- Built in `site/` (`npm run build:site` -> `dist-site/`). The top yard runs on the add-in's engine and renderer: pets follow the pointer (`Yard.follow`), pat, ball, climb onto the tagline and buttons. Clips in `site/media/` come from `tools/record_clips.py` (real pane, mocked Office.js, illustrative spreadsheet, pet size Big).
+- `tools/bundle_preview.py` makes a single-file copy to view without hosting.
+- **Tested (run 11 Dec):** `npm test` 37 pass; `npm run test:e2e` 36 pass (6 are the website). Screenshots checked at 1200 and 390 px.
+- **Before publishing:** pick hosting (needs Daniel's OK), replace the "Get ErgoPets" link with real install steps, re-record clips in real Excel, name check.
+
 ## Checkpoint 17 · 11 Dec 2026 · website concept D
 - Daniel's feedback on A/B/C: dislikes B; likes the pixel/bubble style at the top only, used sparingly (too many tiles elsewhere); likes the whole crew on A; the site must show the Excel product and must not feel static or simple.
 - Added concept D "Living yard" on the same canvas: moving crew, pat to react, three clips of the real pane (mocked Office.js, illustrative spreadsheet), night/wake scene, no tiles.

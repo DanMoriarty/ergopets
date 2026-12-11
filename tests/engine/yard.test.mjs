@@ -307,3 +307,18 @@ test('the ball does not distract pets on their way to dinner', () => {
   for (let i = 0; i < 1500 && !ate; i++) y.update(20);
   assert.equal(ate, 1);
 });
+
+test('follow: awake pets gather round a spot without stacking, sleepers stay put', () => {
+  const y = yard({ settings: { reactions: false } });
+  const a = y.addPet({ id: 'a', kind: 'cat' });
+  const b = y.addPet({ id: 'b', kind: 'cat' });
+  const c = y.addPet({ id: 'c', kind: 'cat' });
+  a.x = 20; b.x = 140; c.x = 100;
+  y.setState(c, 'sleep');
+  y.follow(80);
+  run(y, 5000, 20);
+  assert.ok(Math.abs(a.x - 64) < 2, `a at ${a.x}`);
+  assert.ok(Math.abs(b.x - 96) < 2, `b at ${b.x}`);
+  assert.equal(c.x, 100);
+  assert.equal(c.state, 'sleep');
+});

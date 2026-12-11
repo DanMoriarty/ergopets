@@ -141,6 +141,19 @@ export class Yard {
     this.go(p, [{ type: 'walk', x: EDGE, surface: 'ground' }, { type: 'face', dir: -1 }, { type: 'emote', emote: '?', ms: PEEK_MS }]);
   }
 
+  /** Awake pets on the ground trot over to x (e.g. the pointer on the website). */
+  follow(x) {
+    this.activity();
+    let i = 0;
+    for (const p of this.pets) {
+      if (p.surface !== 'ground' || (p.state !== 'idle' && p.state !== 'walk') || p.plan.some((st) => st.type === 'eat')) continue;
+      const offset = (i % 2 ? 1 : -1) * (16 + 30 * Math.floor(i / 2)); // stand side by side, not stacked
+      i += 1;
+      const spot = clamp(x + offset, EDGE, this.width - EDGE);
+      if (Math.abs(spot - p.x) > 4) this.go(p, [{ type: 'walk', x: spot, surface: 'ground' }, { type: 'face', dir: offset > 0 ? -1 : 1 }]);
+    }
+  }
+
   // ---------------------------------------------------------------- food bowl
   /** Place the bowl on the ground at x (keeps its food). */
   setBowl(x) {
